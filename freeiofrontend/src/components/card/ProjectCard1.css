@@ -1,0 +1,264 @@
+.project-row-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 220px;
+  gap: 22px;
+  border: 1px solid #e6ebf2;
+  border-radius: 12px;
+  padding: 18px 20px;
+  margin-bottom: 14px;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.project-row-card:hover {
+  border-color: #d7e2f0;
+  box-shadow: 0 8px 20px rgba(18, 38, 63, 0.06);
+}
+
+.project-row-main {
+  min-width: 0;
+}
+
+.project-row-title-link {
+  text-decoration: none;
+}
+
+.project-row-title {
+  margin-bottom: 8px;
+  color: #1d78d3;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.project-row-budget {
+  color: #1f2f3d;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.project-row-description {
+  color: #596b7f;
+  margin-bottom: 0;
+  line-height: 1.6;
+  line-clamp: 3;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.project-row-description.expanded {
+  display: block;
+}
+
+.project-row-more {
+  border: 0;
+  background: transparent;
+  color: #1d78d3;
+  padding: 0;
+  margin-top: 4px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.project-row-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.project-row-skill {
+  border: 1px solid #dbe5f0;
+  border-radius: 999px;
+  color: #4f6074;
+  background: #f7faff;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.project-row-feedback {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.project-row-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #2b3c4f;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.project-row-rating img {
+  width: 13px;
+  height: 13px;
+}
+
+.project-row-rating-muted {
+  color: #6d7f92;
+  font-weight: 500;
+}
+
+.project-row-reaction {
+  border: 1px solid #dae3ee;
+  border-radius: 999px;
+  background: #fff;
+  color: #53667b;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  transition: all 0.2s ease;
+}
+
+.project-row-reaction:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.project-row-reaction:hover:not(:disabled) {
+  border-color: #bed4eb;
+}
+
+.project-row-reaction.active-like {
+  border-color: #99c1ea;
+  background: #ecf5ff;
+  color: #1d78d3;
+}
+
+.project-row-reaction.active-dislike {
+  border-color: #e6b7b7;
+  background: #fff1f1;
+  color: #c74949;
+}
+
+.project-row-side {
+  border-left: 1px solid #edf1f6;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.project-row-metrics {
+  width: 100%;
+  display: grid;
+  gap: 8px;
+}
+
+.project-row-metric {
+  text-align: right;
+}
+
+.metric-label {
+  margin-bottom: 2px;
+  color: #6d7f92;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.metric-value {
+  margin: 0;
+  color: #1f2f3d;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.project-row-meta {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.project-row-time {
+  color: #708296;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.project-row-save {
+  border: 1px solid #d7e2ee;
+  background: #fff;
+  color: #5c7085;
+  border-radius: 8px;
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.project-row-save.active {
+  border-color: #1d78d3;
+  color: #1d78d3;
+  background: #edf5ff;
+}
+
+.project-row-cta {
+  min-width: 180px;
+  justify-content: center;
+}
+
+@media (max-width: 1199.98px) {
+  .project-row-card {
+    grid-template-columns: minmax(0, 1fr) 200px;
+  }
+
+  .project-row-title {
+    font-size: 21px;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .project-row-card {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .project-row-side {
+    border-left: 0;
+    border-top: 1px solid #edf1f6;
+    padding-left: 0;
+    padding-top: 14px;
+    align-items: stretch;
+  }
+
+  .project-row-metric {
+    text-align: left;
+  }
+
+  .project-row-meta {
+    justify-content: space-between;
+  }
+
+  .project-row-cta {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .project-row-card {
+    padding: 16px;
+  }
+
+  .project-row-title {
+    font-size: 19px;
+  }
+
+  .project-row-feedback {
+    flex-wrap: wrap;
+  }
+}

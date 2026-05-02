@@ -1,0 +1,11 @@
+# Default ignored files
+/shelf/
+/workspace.xml
+# Editor-based HTTP Client requests
+/httpRequests/
+.env
+./node_modules
+.idea
+
+# Uploaded user files (do not commit)
+uploads/

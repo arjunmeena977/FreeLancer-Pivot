@@ -1,0 +1,447 @@
+.skill-selector-container {
+  background: linear-gradient(135deg, #155a9d 0%, #1d78d3 100%);
+  border-radius: 12px;
+  padding: 24px;
+  margin: 20px 0;
+  box-shadow: 0 10px 40px rgba(29, 120, 211, 0.3);
+  animation: slideInUp 0.5s ease-out;
+}
+
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.skill-selector-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  color: white;
+}
+
+.skill-selector-header h3 {
+  font-size: 1.3rem;
+  font-weight: 600;
+  margin: 0;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.selected-count {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.2);
+  padding: 6px 12px;
+  border-radius: 20px;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.count-badge {
+  background: #1abc9c;
+  color: white;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.9rem;
+  box-shadow: 0 4px 15px rgba(26, 188, 156, 0.3);
+}
+
+.count-text {
+  color: white;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.skill-error {
+  background: #e74c3c;
+  color: white;
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  animation: shake 0.3s ease-in-out;
+}
+
+.skill-error::before {
+  content: "⚠️";
+  font-size: 1.1rem;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+/* Search Input */
+.skill-search {
+  position: relative;
+  margin-bottom: 20px;
+}
+
+.search-input {
+  width: 100%;
+  padding: 12px 40px 12px 16px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.95);
+  font-size: 0.95rem;
+  transition: all 0.3s ease;
+  font-family: inherit;
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: #1abc9c;
+  box-shadow: 0 0 0 3px rgba(26, 188, 156, 0.1);
+  background: white;
+}
+
+.search-input::placeholder {
+  color: #bdc3c7;
+}
+
+.clear-search {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: #7f8c8d;
+  cursor: pointer;
+  font-size: 1.2rem;
+  padding: 4px 8px;
+  transition: color 0.2s ease;
+}
+
+.clear-search:hover {
+  color: #e74c3c;
+}
+
+/* Categories */
+.skills-categories {
+  background: white;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.skill-category {
+  border-bottom: 1px solid #ecf0f1;
+}
+
+.skill-category:last-child {
+  border-bottom: none;
+}
+
+.category-header {
+  width: 100%;
+  padding: 16px;
+  background: linear-gradient(90deg, #f8f9fa 0%, #ffffff 100%);
+  border: none;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #000000;
+  transition: all 0.3s ease;
+  text-align: left;
+}
+
+.category-header:hover {
+  background: linear-gradient(90deg, #ecf0f1 0%, #f8f9fa 100%);
+}
+
+.category-name {
+  font-weight: 700;
+  color: #1d78d3;
+}
+
+.category-count {
+  font-size: 0.85rem;
+  color: #95a5a6;
+  font-weight: 500;
+}
+
+.expand-icon {
+  transition: transform 0.3s ease;
+  color: #1d78d3;
+}
+
+.expand-icon.open {
+  transform: rotate(180deg);
+}
+
+.category-content {
+  padding: 16px;
+  background: #f8f9fa;
+}
+
+.select-all-btn {
+  display: block;
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  background: linear-gradient(135deg, #155a9d 0%, #1d78d3 100%);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  width: fit-content;
+}
+
+.select-all-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(29, 120, 211, 0.4);
+}
+
+.select-all-btn:active {
+  transform: translateY(0);
+}
+
+/* Skills Grid */
+.skills-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.skill-checkbox-wrapper {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: white;
+  border: 2px solid #ecf0f1;
+  transition: all 0.3s ease;
+  user-select: none;
+}
+
+.skill-checkbox-wrapper:hover {
+  border-color: #1d78d3;
+  background: rgba(29, 120, 211, 0.05);
+  transform: translateY(-2px);
+}
+
+.skill-checkbox {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid #bdc3c7;
+  border-radius: 4px;
+  cursor: pointer;
+  position: relative;
+  margin-right: 8px;
+  transition: all 0.3s ease;
+  background: white;
+  flex-shrink: 0;
+}
+
+.skill-checkbox:hover {
+  border-color: #1d78d3;
+}
+
+.skill-checkbox:checked {
+  background: linear-gradient(135deg, #155a9d 0%, #1d78d3 100%);
+  border-color: #1d78d3;
+}
+
+.skill-checkbox:checked::after {
+  content: "✓";
+  position: absolute;
+  top: -3px;
+  left: 3px;
+  color: white;
+  font-size: 0.9rem;
+  font-weight: bold;
+}
+
+.skill-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.skill-icon {
+  font-size: 1.1rem;
+}
+
+.skill-name {
+  font-size: 0.9rem;
+  color: #000000;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Selected Skills Display */
+.selected-skills {
+  margin-top: 20px;
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.selected-skills h4 {
+  color: white;
+  margin: 0 0 12px 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.selected-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.skill-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #1abc9c;
+  color: white;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  animation: badgeIn 0.3s ease;
+  box-shadow: 0 2px 8px rgba(26, 188, 156, 0.3);
+}
+
+@keyframes badgeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.remove-skill {
+  background: rgba(255, 255, 255, 0.3);
+  border: none;
+  color: white;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  padding: 0;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.remove-skill:hover {
+  background: rgba(255, 255, 255, 0.5);
+  transform: scale(1.1);
+}
+
+/* Info Box */
+.skill-info {
+  margin-top: 16px;
+  padding: 12px 16px;
+  background: rgba(255, 255, 255, 0.15);
+  border-left: 4px solid #1abc9c;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.95);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.skill-info p {
+  margin: 0;
+}
+
+.skill-info strong {
+  color: #1abc9c;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .skill-selector-container {
+    padding: 16px;
+  }
+
+  .skill-selector-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .skills-grid {
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 10px;
+  }
+
+  .selected-badges {
+    gap: 6px;
+  }
+
+  .skill-badge {
+    font-size: 0.8rem;
+    padding: 5px 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .skill-selector-header h3 {
+    font-size: 1.1rem;
+  }
+
+  .skills-grid {
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  }
+
+  .category-header {
+    padding: 12px;
+    font-size: 0.95rem;
+  }
+
+  .skill-checkbox-wrapper {
+    padding: 8px 10px;
+  }
+}

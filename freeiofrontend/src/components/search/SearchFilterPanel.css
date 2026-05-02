@@ -1,0 +1,177 @@
+/* Search Filter Panel Styles */
+
+.search-filter-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.filter-section {
+  border: solid 1px #d0d0d0;
+  border-radius: 8px;
+  overflow: hidden;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.filter-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 14px 16px;
+  background: #f9f9f9;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+  color: #000000;
+  font-size: 14px;
+  transition: all 0.3s ease;
+
+  &:hover {
+    background: #f0f0f0;
+  }
+
+  .chevron {
+    width: 18px;
+    height: 18px;
+    transition: transform 0.3s ease;
+
+    &.expanded {
+      transform: rotate(180deg);
+    }
+  }
+}
+
+.filter-section-content {
+  padding: 16px;
+  border-top: 1px solid #d0d0d0;
+}
+
+/* Checkbox Group */
+.checkbox-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.2s ease;
+
+  input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    accent-color: #1d78d3;
+    flex-shrink: 0;
+  }
+
+  span {
+    font-size: 14px;
+    color: #333333;
+    flex: 1;
+    transition: color 0.2s ease;
+
+    &.stars {
+      color: #ffa500;
+
+      .muted {
+        color: #cccccc;
+      }
+    }
+  }
+
+  &:hover {
+    span {
+      color: #000000;
+    }
+  }
+}
+
+/* Price Inputs */
+.price-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #d0d0d0;
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #666666;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  input {
+    padding: 8px 12px;
+    border: 1px solid #d0d0d0;
+    border-radius: 6px;
+    font-size: 14px;
+    color: #000000;
+    transition: all 0.3s ease;
+
+    &:focus {
+      outline: none;
+      border-color: #1d78d3;
+      box-shadow: 0 0 0 3px rgba(29, 120, 211, 0.1);
+    }
+
+    &::placeholder {
+      color: #cccccc;
+    }
+  }
+}
+
+/* Price Presets */
+.price-presets {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.price-preset {
+  padding: 10px 12px;
+  background: #f9f9f9;
+  border: 1px solid #d0d0d0;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  color: #333333;
+  transition: all 0.3s ease;
+  text-align: left;
+
+  &:hover {
+    border-color: #1d78d3;
+    background: #f0f5fa;
+  }
+
+  &.active {
+    background: linear-gradient(135deg, #1d78d3 0%, #155a9d 100%);
+    color: white;
+    border-color: transparent;
+  }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .price-inputs {
+    grid-template-columns: 1fr;
+  }
+}

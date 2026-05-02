@@ -1,0 +1,22 @@
+RESTAPI_POSTGRES/
+├── config/
+│   └── db.js                       // Database connection (pool = new Pool).
+│   └── db.sql                      // SQL table definitions.
+├── controllers/
+│   └── account.controller.js       // Retrieves data on request + error handling.
+│   └── auth.controller.js          // Only methods related to authentication (register, login, logout).
+├── middlewares/
+│   └── auth.middlewares.js         // Middleware for authenticating requests by checking the presence and validity of JWT tokens in HTTP request headers.
+├── models/
+│   └── account.model.js            // Account model and toDTO method that returns non-confidential data.
+│   └── session.model.js            // Session model and also a toDTO method.
+├── repositories/
+│   └── account.repo.js             // Layer for database interaction ("accounts" table).
+│   └── session.repo.js             // Layer for database interaction ("session_tokens" table).
+├── routers/
+│   └── account.router.js           // Layer for defining routes for authenticated users.
+│   └── auth.router.js              // Authentication routes (.post -> register; .get -> login).
+├── services/
+│   └── auth.service.js             // Business logic layer (password hashing, account entity creation, token signature verification, etc.).
+├── index.js                        // Main file.
+├── .env                            // Contains secret keys for token generation and signing: ACCESS_SECRET_KEY, REFRESH_SECRET_KEY, as well as PORT and DB_PORT.

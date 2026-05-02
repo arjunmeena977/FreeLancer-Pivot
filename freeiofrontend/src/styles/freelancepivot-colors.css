@@ -1,0 +1,481 @@
+/* ===============================================
+   FreelancePivot Brand Color Scheme
+   =============================================== */
+
+:root {
+  /* Primary Colors */
+  --fp-primary-dark-blue: #155a9d;
+  --fp-primary-blue: #1d78d3;
+  --fp-primary-light-blue: #3d8fe0;
+  --fp-primary-orange: #1d78d3;
+  --fp-accent-orange: #1d78d3;
+  
+  /* Secondary Colors */
+  --fp-dark-navy: #000000;
+  --fp-light-navy: #222222;
+  
+  /* Neutral Colors */
+  --fp-white: #FFFFFF;
+  --fp-light-gray: #F5F5F5;
+  --fp-medium-gray: #E8E8E8;
+  --fp-dark-gray: #6B7177;
+  --fp-text-dark: #000000;
+  
+  /* Gradient Combinations */
+  --fp-gradient-primary: linear-gradient(135deg, #155a9d 0%, #1d78d3 100%);
+  --fp-gradient-orange: linear-gradient(135deg, #155a9d 0%, #1d78d3 100%);
+  --fp-gradient-accent: linear-gradient(135deg, #155a9d 0%, #1d78d3 100%);
+}
+
+/* ===============================================
+   Apply Brand Colors Throughout
+   =============================================== */
+
+/* Headers and Typography */
+h1, h2, h3, h4, h5, h6,
+.heading {
+  color: var(--fp-text-dark);
+}
+
+.title {
+  color: #000000;
+}
+
+/* Links inside title headings */
+h4.title a {
+  color: #000000;
+}
+
+h4.title a:hover {
+  color: #1d78d3;
+}
+
+/* Home page title styling - white text */
+.home-header .title {
+  color: #000000;
+}
+
+/* Sticky header title styling - always black */
+.stricky-fixed .title {
+  color: #000000;
+}
+
+/* Primary Links */
+a {
+  color: var(--fp-primary-blue);
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+a:hover {
+  color: var(--fp-primary-light-blue);
+}
+
+/* Primary Buttons */
+.btn-primary,
+.ud-btn,
+.btn-default,
+button[type="submit"],
+.btn-submit {
+  background: var(--fp-gradient-primary);
+  color: var(--fp-white);
+  border: none;
+  transition: all 0.3s ease;
+}
+
+.btn-primary:hover,
+.ud-btn:hover,
+.btn-default:hover,
+button[type="submit"]:hover,
+.btn-submit:hover {
+  background: var(--fp-primary-dark-blue);
+  box-shadow: 0 10px 30px rgba(25, 103, 210, 0.3);
+  transform: translateY(-2px);
+}
+
+/* Secondary/Orange Buttons */
+.btn-orange,
+.btn-secondary-orange {
+  background: var(--fp-gradient-primary);
+  color: var(--fp-white);
+  border: none;
+}
+
+.btn-orange:hover,
+.btn-secondary-orange:hover {
+  background: var(--fp-primary-blue);
+  box-shadow: 0 10px 30px rgba(25, 103, 210, 0.3);
+}
+
+/* Outline Primary Button */
+.btn-outline-primary {
+  color: var(--fp-primary-blue);
+  border-color: var(--fp-primary-blue);
+  background: transparent;
+}
+
+.btn-outline-primary:hover,
+.btn-outline-primary:active,
+.btn-outline-primary:focus {
+  background: var(--fp-primary-blue) !important;
+  color: var(--fp-white) !important;
+  border-color: var(--fp-primary-blue) !important;
+}
+
+/* Theme Button - ensure blue hover */
+.btn-thm:hover,
+.btn-thm:hover:before {
+  background-color: var(--fp-primary-blue) !important;
+  border-color: var(--fp-primary-blue) !important;
+}
+
+/* Links with Blue Theme */
+.link-primary,
+.text-primary {
+  color: var(--fp-primary-blue);
+}
+
+.link-primary:hover,
+.text-primary:hover {
+  color: var(--fp-primary-light-blue);
+  text-decoration: underline;
+}
+
+/* Borders */
+.border-primary {
+  border-color: var(--fp-primary-blue) !important;
+}
+
+.border-orange {
+  border-color: var(--fp-primary-blue) !important;
+}
+
+/* Background Colors */
+.bg-primary {
+  background: var(--fp-gradient-primary);
+  color: var(--fp-white);
+}
+
+.bg-light-blue {
+  background: var(--fp-light-gray);
+}
+
+.bg-orange {
+  background: var(--fp-gradient-primary);
+  color: var(--fp-white);
+}
+
+/* Cards
+.card,
+.dashboard_box,
+.stat_box {
+  border: 1px solid var(--fp-medium-gray);
+  border-radius: 14px;
+  transition: all 0.3s ease;
+}
+
+.card:hover,
+.dashboard_box:hover {
+  box-shadow: 0 15px 40px rgba(13, 71, 161, 0.15);
+  transform: translateY(-5px);
+  border-color: var(--fp-primary-blue);
+} */
+
+/* Status Indicators */
+.stat_box.success {
+  border-left: 5px solid #28a745;
+  background: linear-gradient(to right, rgba(40, 167, 69, 0.05), var(--fp-white));
+}
+
+.stat_box.danger {
+  border-left: 5px solid #dc3545;
+  background: linear-gradient(to right, rgba(220, 53, 69, 0.05), var(--fp-white));
+}
+
+.stat_box.warning {
+  border-left: 5px solid var(--fp-primary-blue);
+  background: linear-gradient(to right, rgba(25, 103, 210, 0.05), var(--fp-white));
+}
+
+.stat_box.primary {
+  border-left: 5px solid var(--fp-primary-blue);
+  background: linear-gradient(to right, rgba(13, 71, 161, 0.05), var(--fp-white));
+}
+
+/* Input Fields */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+textarea,
+select {
+  transition: border-color 0.3s ease;
+}
+
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="password"]:focus,
+input[type="number"]:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--fp-primary-blue);
+  box-shadow: 0 0 0 3px rgba(13, 71, 161, 0.1);
+  outline: none;
+}
+
+/* Navigation */
+.navbar,
+.nav-homepage-style {
+  border-bottom: 2px solid var(--fp-medium-gray);
+}
+
+/* Header: white background + black text */
+header.nav-homepage-style {
+  background-color: #ffffff !important;
+  border-bottom: 1px solid #e9e9e9 !important;
+  box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.06) !important;
+}
+
+header.nav-homepage-style .ace-responsive-menu a {
+  color: #222222 !important;
+}
+
+header.nav-homepage-style .btn-mega {
+  color: #222222 !important;
+}
+
+header.nav-homepage-style .sidemenu-btn,
+header.nav-homepage-style .login-info {
+  color: #222222 !important;
+}
+
+header.nav-homepage-style .ace-responsive-menu a:hover,
+header.nav-homepage-style .login-info:hover,
+header.nav-homepage-style .btn-mega:hover {
+  color: var(--fp-primary-blue) !important;
+}
+
+.ace-responsive-menu li.menu-active > a,
+header.nav-homepage-style .ace-responsive-menu li.menu-active > a {
+  color: #222222 !important;
+}
+
+.nav-link,
+.navigation a {
+  color: var(--fp-text-dark);
+  transition: color 0.3s ease;
+  position: relative;
+}
+
+.nav-link:hover,
+.navigation a:hover,
+.nav-link.active,
+.navigation a.active {
+  color: var(--fp-primary-blue);
+}
+
+.nav-link.active::after,
+.navigation a.active::after {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  border-radius: 2px;
+}
+
+/* Tabs */
+.nav-tabs {
+  border-bottom: 2px solid var(--fp-medium-gray);
+}
+
+.nav-tabs .nav-link {
+  color: var(--fp-text-dark);
+  border: none;
+  transition: all 0.3s ease;
+}
+
+.nav-tabs .nav-link:hover {
+  color: var(--fp-primary-blue);
+  border-bottom: 3px solid var(--fp-primary-blue);
+}
+
+.nav-tabs .nav-link.active {
+  color: var(--fp-primary-blue);
+  border-color: var(--fp-primary-blue);
+  border-bottom: 3px solid var(--fp-primary-blue);
+  background: none;
+}
+
+.tabs__item.active {
+  color: var(--fp-primary-blue);
+  border-color: var(--fp-primary-blue);
+}
+
+.tabs__item:hover {
+  color: var(--fp-primary-blue);
+}
+
+/* Badge Elements */
+.badge-primary {
+  background: var(--fp-gradient-primary);
+  color: var(--fp-white);
+}
+
+.badge-orange {
+  background: var(--fp-gradient-primary);
+  color: var(--fp-white);
+}
+
+/* Progress Bar */
+.progress-bar {
+  background: var(--fp-gradient-primary);
+}
+
+.progress-bar.orange {
+  background: var(--fp-gradient-primary);
+}
+
+/* Alerts */
+.alert-info {
+  background: rgba(13, 71, 161, 0.05);
+  border-left: 4px solid var(--fp-primary-blue);
+  color: var(--fp-text-dark);
+}
+
+.alert-warning {
+  background: rgba(25, 103, 210, 0.05);
+  border-left: 4px solid var(--fp-primary-blue);
+  color: var(--fp-text-dark);
+}
+
+/* Dividers */
+.divider,
+hr,
+.border-top,
+.border-bottom {
+  border-color: var(--fp-medium-gray);
+}
+
+.divider.primary,
+.border-primary {
+  border-color: var(--fp-primary-blue);
+}
+
+/* Table Styling */
+table {
+  color: var(--fp-text-dark);
+}
+
+table thead {
+  background: var(--fp-gradient-primary);
+  color: var(--fp-white);
+}
+
+table tbody tr:hover {
+  background: rgba(13, 71, 161, 0.05);
+}
+
+table td {
+  border-color: var(--fp-medium-gray);
+}
+
+/* Active/Hover Effects */
+.active-blue {
+  color: var(--fp-primary-blue);
+  border-color: var(--fp-primary-blue);
+}
+
+.active-orange {
+  color: var(--fp-primary-blue);
+  border-color: var(--fp-primary-blue);
+}
+
+/* Logo Colors */
+.logo-blue {
+  color: var(--fp-primary-blue);
+}
+
+.logo-orange {
+  color: var(--fp-primary-blue);
+}
+
+/* Gradient Text */
+.gradient-text-primary {
+  background: var(--fp-gradient-primary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.gradient-text-orange {
+  background: var(--fp-gradient-primary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Accent Lines and Separators */
+.accent-top {
+  border-top: 3px solid var(--fp-gradient-primary);
+}
+
+.accent-bottom {
+  border-bottom: 3px solid var(--fp-primary-blue);
+}
+
+.accent-left {
+  border-left: 4px solid var(--fp-primary-blue);
+  padding-left: 20px;
+}
+
+/* Hover Effects */
+.hover-lift:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 15px 40px rgba(13, 71, 161, 0.15);
+}
+
+.hover-glow:hover {
+  box-shadow: 0 0 20px rgba(25, 103, 210, 0.3);
+}
+
+/* Dashboard Elements */
+.dashboard-card {
+  border: 1px solid var(--fp-medium-gray);
+  border-radius: 14px;
+  padding: 25px;
+  background: var(--fp-white);
+  transition: all 0.3s ease;
+}
+
+.dashboard-card:hover {
+  border-color: var(--fp-primary-blue);
+  box-shadow: 0 10px 30px rgba(13, 71, 161, 0.1);
+}
+
+.dashboard-card.accent-orange {
+  border-left: 4px solid var(--fp-primary-blue);
+}
+
+/* Loading and Animations */
+.spinner-blue {
+  color: var(--fp-primary-blue);
+}
+
+.spinner-orange {
+  color: var(--fp-primary-blue);
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+  .btn-primary,
+  .ud-btn {
+    width: 100%;
+  }
+  
+  .nav-link.active::after {
+    bottom: -4px;
+    height: 2px;
+  }
+}

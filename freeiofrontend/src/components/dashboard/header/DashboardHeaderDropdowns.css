@@ -1,0 +1,757 @@
+/* ========================================
+   DASHBOARD HEADER DROPDOWN STYLES
+   ======================================== */
+
+/* Single-Row Header Layout */
+.header-top-row {
+  border-bottom: 1px solid #e9ecef;
+  padding: 8px 0;
+}
+
+/* Header row layout: keep search stretching between left controls and right icons */
+.header_main_row {
+  gap: 18px;
+}
+
+.header_left_main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.header_search_wrap {
+  flex: 1 1 auto;
+  min-width: 220px;
+  margin-left: 24px;
+}
+
+.header_search_wrap .search_area {
+  width: 100%;
+}
+
+.header_search_wrap .search_area.dashboard-style .form-control {
+  width: 100% !important;
+}
+
+/* Header right widgets - positioned next to search */
+.header_right_widgets {
+  padding: 0;
+  margin: 0;
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+/* Icons list gap */
+.dashboard_dd_menu_list {
+  gap: 16px;
+  padding: 0 !important;
+  align-items: center;
+  display: flex;
+  flex-direction: row;
+}
+
+/* Icon items - ensure proper vertical centering */
+.dashboard_dd_menu_list > li {
+  display: flex;
+  align-items: center;
+  height: 36px;
+}
+
+/* Wallet icon with balance */
+.wallet-icon-wrapper {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px;
+  text-decoration: none;
+  height: 36px;
+}
+
+.wallet-balance-text {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1d78d3;
+  white-space: nowrap;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+}
+
+/* Hover dropdown functionality */
+.dashboard_dd_menu_list .dropdown {
+  position: initial;
+}
+
+.dashboard_dd_menu_list .dropdown-menu {
+  display: none;
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 1050;
+  margin-top: 0;
+  padding-top: 25px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+  opacity: 0;
+  transition: opacity 0.2s ease, visibility 0s linear 5s;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Add invisible bridge to prevent gap issue */
+.dashboard_dd_menu_list .dropdown::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: -10px;
+  right: -10px;
+  height: 40px;
+  background: transparent;
+  display: none;
+  z-index: 1049;
+}
+
+.dashboard_dd_menu_list .dropdown:hover::after {
+  display: block;
+}
+
+.dashboard_dd_menu_list .dropdown:hover .dropdown-menu,
+.dashboard_dd_menu_list .dropdown-menu:hover {
+  display: block;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.2s ease, visibility 0s linear 0s;
+}
+
+.dashboard_dd_menu_list .dropdown-menu.show {
+  display: block;
+}
+
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Wallet Badge Hover */
+.dashboard_dd_menu_list li a[style*="background"] {
+  transition: all 0.3s ease;
+  cursor: pointer;
+  text-decoration: none;
+  margin: 0;
+  padding: 8px 14px;
+}
+
+.dashboard_dd_menu_list li a[style*="background"]:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(29, 120, 211, 0.4) !important;
+  text-decoration: none;
+}
+
+/* Icon items - ensure no extra margins */
+.dashboard_dd_menu_list li {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Icon dropdowns - not wallet */
+.dashboard_dd_menu_list li.dropdown:not(.wallet-item) {
+  margin: 0;
+  padding: 0;
+}
+
+/* Icon Hover Effect */
+.icon-hover {
+  position: relative;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  margin: 0;
+  padding: 0;
+}
+
+/* Wallet icon with balance - override default icon styles */
+.icon-hover.wallet-icon-wrapper {
+  width: auto;
+  height: 36px;
+  border-radius: 8px;
+  padding: 0 12px;
+  min-width: auto;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.icon-hover:hover {
+  transform: translateY(-2px);
+  color: #1d78d3 !important;
+  background: rgba(29, 120, 211, 0.1);
+}
+
+/* Icon wrapper span */
+.icon-hover span[class*="flaticon"] {
+  display: inline-block;
+  font-size: 18px;
+}
+
+/* User Profile Icon Alignment */
+.dashboard_dd_menu_list .user_setting {
+  display: flex;
+  align-items: center;
+  height: 36px;
+}
+
+.dashboard_dd_menu_list .user_setting .btn {
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  width: 36px;
+  border-radius: 50%;
+  transition: all 0.3s ease;
+}
+
+.dashboard_dd_menu_list .user_setting .btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.dashboard_dd_menu_list .user_setting img {
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 50% !important;
+  object-fit: cover !important;
+}
+
+/* Notification Badge */
+.notification-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  background: #dc3545;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 600;
+  padding: 2px 4px;
+  border-radius: 8px;
+  min-width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1;
+  box-shadow: 0 2px 4px rgba(220, 53, 69, 0.3);
+}
+
+/* Dropdown Menu Custom Styles */
+.dashboard_dd_menu_list .dropdown-menu {
+  min-width: 360px;
+  max-width: 400px;
+  border: 1px solid #e9ecef;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  padding: 0;
+  margin-top: 12px;
+  max-height: 500px;
+  overflow: hidden;
+}
+
+.dashboard_dd_menu_list .dropdown-menu-start {
+  left: 0 !important;
+  right: auto !important;
+}
+
+/* Dropdown Header */
+.dropdown-header-custom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid #e9ecef;
+  background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+  border-radius: 12px 12px 0 0;
+}
+
+.dropdown-header-custom h6 {
+  font-size: 16px;
+  font-weight: 700;
+  color: #222;
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+}
+
+.dropdown-header-custom .badge {
+  font-size: 11px;
+  padding: 5px 12px;
+  border-radius: 16px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+
+.notification-type-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 14px;
+  border-bottom: 1px solid #eef2f7;
+  background: #f8fbff;
+}
+
+.notification-type-strip span {
+  font-size: 10px;
+  font-weight: 600;
+  color: #1d78d3;
+  background: #e8f2ff;
+  border: 1px solid #c9e0ff;
+  border-radius: 999px;
+  padding: 4px 8px;
+  line-height: 1;
+}
+
+/* Dropdown Body */
+.dropdown-body-custom {
+  max-height: 320px;
+  overflow-y: auto;
+  padding: 4px 0;
+}
+
+.dropdown-body-custom::-webkit-scrollbar {
+  width: 4px;
+}
+
+.dropdown-body-custom::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 4px;
+}
+
+.dropdown-body-custom::-webkit-scrollbar-track {
+  background: #f3f4f6;
+}
+
+/* Notification Item */
+.notification-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  border-bottom: 1px solid #f0f0f0;
+  transition: all 0.25s ease;
+  cursor: pointer;
+  background: #fff;
+}
+
+.notification-item:last-child {
+  border-bottom: none;
+}
+
+.notification-item:hover {
+  background: linear-gradient(to right, #f0f7ff 0%, #fff 100%);
+  border-left: 3px solid #1d78d3;
+  padding-left: 13px;
+}
+
+.notification-item.unread {
+  background: linear-gradient(to right, #e7f3ff 0%, #fff 100%);
+  border-left: 3px solid #1d78d3;
+}
+
+.notification-item.unread:hover {
+  background: linear-gradient(to right, #d6ebff 0%, #f0f7ff 100%);
+}
+
+.notification-icon {
+  width: 36px;
+  height: 36px;
+  background: linear-gradient(135deg, #1d78d3 0%, #155ba0 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(29, 120, 211, 0.25);
+  transition: all 0.25s ease;
+}
+
+.notification-item:hover .notification-icon {
+  transform: scale(1.05);
+}
+
+.notification-icon i {
+  color: #fff;
+  font-size: 16px;
+}
+
+.notification-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.notification-content h6 {
+  font-size: 13px;
+  font-weight: 700;
+  color: #222;
+  margin: 0 0 3px;
+  font-family: 'Poppins', sans-serif;
+}
+
+.notification-content p {
+  font-size: 12px;
+  color: #555;
+  margin: 0 0 3px;
+  line-height: 1.3;
+  font-family: 'Poppins', sans-serif;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 200px;
+}
+
+.notification-content .time {
+  font-size: 10px;
+  color: #1d78d3;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 500;
+}
+
+/* Notification List */
+.notification-list {
+  padding: 0;
+}
+
+/* Message List – scoped to .message-list to avoid collisions with chatBot.css / messages.css */
+.message-list {
+  padding: 0;
+}
+
+.message-list .message-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  border-bottom: 1px solid #f0f0f0;
+  transition: all 0.25s ease;
+  text-decoration: none;
+  color: inherit;
+  background: #fff;
+}
+
+.message-list .message-item:last-child {
+  border-bottom: none;
+}
+
+.message-list .message-item:hover {
+  background: linear-gradient(to right, #f0f7ff 0%, #fff 100%);
+  border-left: 3px solid #1d78d3;
+  padding-left: 13px;
+}
+
+.message-list .message-item .avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 2px solid #e9ecef;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  transition: all 0.25s ease;
+}
+
+.message-list .message-item:hover .avatar {
+  border-color: #1d78d3;
+  transform: scale(1.05);
+}
+
+.message-list .message-content {
+  flex: 1;
+  min-width: 0;
+  max-width: none;
+  flex-direction: row;
+}
+
+.message-list .message-content h6 {
+  font-size: 14px;
+  font-weight: 700;
+  color: #222;
+  margin: 0 0 3px;
+  font-family: 'Poppins', sans-serif;
+}
+
+.message-list .message-content p {
+  font-size: 13px;
+  color: #555;
+  margin: 0 0 5px;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: 'Poppins', sans-serif;
+  max-width: 200px;
+}
+
+.message-list .message-content .time {
+  font-size: 11px;
+  color: #1d78d3;
+  font-family: 'Poppins', sans-serif;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 500;
+}
+
+.message-list .message-content .time::before {
+  content: '';
+  width: 4px;
+  height: 4px;
+  background: #1d78d3;
+  border-radius: 50%;
+}
+
+/* Message list empty state */
+.message-list .text-muted {
+  padding: 32px 20px;
+  text-align: center;
+}
+
+/* Like Item */
+.like-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 16px;
+  border-bottom: 1px solid #f5f5f5;
+  transition: background 0.2s ease;
+  cursor: pointer;
+}
+
+.like-item:last-child {
+  border-bottom: none;
+}
+
+.like-item:hover {
+  background: #f8f9fa;
+}
+
+.like-icon {
+  width: 32px;
+  height: 32px;
+  background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.like-icon i {
+  color: #fff;
+  font-size: 14px;
+}
+
+.like-content {
+  flex: 1;
+}
+
+.like-content h6 {
+  font-size: 13px;
+  font-weight: 600;
+  color: #222;
+  margin: 0 0 3px;
+  font-family: 'Poppins', sans-serif;
+}
+
+.like-content p {
+  font-size: 12px;
+  color: #666;
+  margin: 0 0 3px;
+  font-family: 'Poppins', sans-serif;
+}
+
+.like-content .time {
+  font-size: 10px;
+  color: #999;
+  font-family: 'Poppins', sans-serif;
+}
+
+/* Wallet Info */
+.wallet-info-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 16px;
+  border-bottom: 1px solid #f0f0f0;
+  background: #fff;
+  transition: background 0.2s ease;
+}
+
+.wallet-info-item:hover {
+  background: #f8f9fa;
+}
+
+.wallet-info-item:last-child {
+  border-bottom: none;
+}
+
+.wallet-info-item .label {
+  font-size: 12px;
+  color: #666;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 500;
+}
+
+.wallet-info-item .value {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1d78d3;
+  font-family: 'Poppins', sans-serif;
+}
+
+/* Dropdown Footer */
+.dropdown-footer-custom {
+  padding: 8px 16px;
+  border-top: 1px solid #e9ecef;
+  background: linear-gradient(to top, #f8f9fa 0%, #fff 100%);
+  border-radius: 0 0 12px 12px;
+  text-align: center;
+}
+
+.btn-view-all {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 200px !important;
+  padding: 14px 24px;
+  background: linear-gradient(135deg, #1d78d3 0%, #155ba0 100%);
+  color: #fff;
+  text-decoration: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  font-family: 'Poppins', sans-serif;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(29, 120, 211, 0.25);
+  white-space: nowrap;
+}
+
+.btn-view-all:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(29, 120, 211, 0.4);
+  color: #fff;
+  text-decoration: none;
+  background: linear-gradient(135deg, #2589e5 0%, #1a6bc4 100%);
+}
+
+.btn-view-all i {
+  font-size: 11px;
+  transition: transform 0.3s ease;
+}
+
+.btn-view-all:hover i {
+  transform: translateX(3px);
+}
+
+/* Responsive Adjustments */
+@media (max-width: 767px) {
+  .dashboard_dd_menu_list .dropdown-menu {
+    min-width: 320px;
+    max-width: 90vw;
+  }
+  
+  .dropdown-body-custom {
+    max-height: 320px;
+  }
+}
+
+@media (max-width: 1399.98px) {
+  .header_search_wrap {
+    margin-left: 18px;
+    min-width: 160px;
+  }
+}
+
+/* Realtime bottom-right alerts */
+.header-live-alerts {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(360px, calc(100vw - 24px));
+}
+
+.header-live-alert {
+  width: 100%;
+  text-align: left;
+  border: 1px solid #dbe7ff;
+  background: #ffffff;
+  border-radius: 10px;
+  box-shadow: 0 10px 28px rgba(23, 36, 66, 0.18);
+  padding: 12px 14px;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  animation: liveAlertIn 0.25s ease;
+}
+
+.header-live-alert:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 32px rgba(23, 36, 66, 0.24);
+}
+
+.live-alert-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1d78d3;
+  margin-bottom: 4px;
+}
+
+.live-alert-message {
+  font-size: 13px;
+  color: #253247;
+  line-height: 1.4;
+  margin-bottom: 8px;
+}
+
+.live-alert-cta {
+  font-size: 12px;
+  font-weight: 600;
+  color: #1d78d3;
+}
+
+@keyframes liveAlertIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

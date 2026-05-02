@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 100" width="520" height="100">
+  <g transform="translate(5,5)">
+    <!-- Circular arc frame -->
+    <path d="M 30 80 Q 5 55 10 30 Q 15 10 35 5 Q 55 0 72 10" stroke="white" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <!-- Person head -->
+    <circle cx="38" cy="28" r="5" fill="white"/>
+    <!-- Person body / growth chart zigzag -->
+    <path d="M 22 65 L 35 48 L 48 58 L 62 38 L 72 22" stroke="white" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Arrow head -->
+    <polygon points="72,22 78,18 74,30 66,28" fill="white"/>
+    <!-- Arrow top bar -->
+    <path d="M 65 18 L 82 10" stroke="white" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <!-- Wave/fan base in blue -->
+    <path d="M 10 68 Q 22 55 38 65 Q 52 74 65 62 Q 72 56 80 60 Q 82 62 82 68 Q 78 82 60 88 Q 40 92 22 85 Q 12 80 10 68 Z" fill="#3498db"/>
+    <!-- Wave pattern lines in blue area -->
+    <path d="M 18 72 Q 28 64 40 72 Q 52 80 62 70" stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round" opacity="0.6"/>
+    <path d="M 22 80 Q 34 72 46 80 Q 54 84 60 78" stroke="white" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.4"/>
+  </g>
+  <!-- Text: Freelance -->
+  <text x="105" y="65" font-family="'Segoe UI', Arial, sans-serif" font-size="48" font-weight="800" font-style="italic" fill="white" letter-spacing="-1">Freelance</text>
+  <!-- Text: Pivot -->
+  <text x="380" y="65" font-family="'Segoe UI', Arial, sans-serif" font-size="48" font-weight="800" font-style="italic" fill="#3498db" letter-spacing="-1">Pivot</text>
+</svg>

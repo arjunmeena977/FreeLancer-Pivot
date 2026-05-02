@@ -1,0 +1,240 @@
+/* ============================================
+   Milestones Page — Dashboard Layout Styles
+   ============================================ */
+
+.milestones-page {
+  max-width: 1200px;
+}
+
+/* Page Header */
+.milestones-page-header {
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #e8e8e8;
+}
+
+.milestones-page-icon {
+  width: 52px;
+  height: 52px;
+  min-width: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #1d78d3 0%, #155a9d 100%);
+  color: #fff;
+  border-radius: 14px;
+  font-size: 24px;
+}
+
+/* Project Selector Card */
+.milestones-project-card {
+  background: #fff;
+  border: 1px solid #e8e8e8;
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 28px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+}
+
+.milestones-project-card-inner {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.milestones-project-card-icon {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eef4fb;
+  color: #1d78d3;
+  border-radius: 12px;
+  margin-top: 22px;
+}
+
+.milestones-project-form {
+  flex: 1;
+  display: flex;
+  gap: 16px;
+  align-items: flex-end;
+}
+
+.milestones-project-input-wrap {
+  flex: 1;
+}
+
+.milestones-project-input-wrap .form-control-lg {
+  font-size: 15px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1.5px solid #e0e0e0;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.milestones-project-input-wrap .form-control-lg:focus {
+  border-color: #1d78d3;
+  box-shadow: 0 0 0 3px rgba(29, 120, 211, 0.12);
+}
+
+.milestones-project-actions {
+  display: flex;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.milestones-project-actions .ud-btn {
+  white-space: nowrap;
+  padding: 12px 24px;
+  font-size: 15px;
+  border-radius: 10px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.milestones-project-actions .btn-thm {
+  background: linear-gradient(135deg, #1d78d3 0%, #155a9d 100%);
+  color: #fff;
+}
+
+.milestones-project-actions .btn-thm:hover {
+  box-shadow: 0 4px 14px rgba(29, 120, 211, 0.35);
+  transform: translateY(-1px);
+}
+
+.milestones-project-actions .btn-white2 {
+  background: #f5f5f5;
+  color: #333;
+  border: 1px solid #e0e0e0;
+}
+
+.milestones-project-actions .btn-white2:hover:not(:disabled) {
+  background: #eee;
+}
+
+.milestones-project-actions .btn-white2:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Empty State */
+.milestones-empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  background: #fff;
+  border: 2px dashed #e0e0e0;
+  border-radius: 16px;
+}
+
+.milestones-empty-icon {
+  color: #c0c0c0;
+  margin-bottom: 16px;
+}
+
+.milestones-empty-state h4 {
+  font-size: 20px;
+  font-weight: 700;
+  color: #333;
+  margin-bottom: 8px;
+}
+
+.milestones-empty-state p {
+  color: #888;
+  font-size: 15px;
+  margin: 0;
+}
+
+/* Tabs */
+.milestones-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 24px;
+  background: #f5f5f5;
+  padding: 5px;
+  border-radius: 12px;
+  width: fit-content;
+}
+
+.milestones-tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 22px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: #666;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.milestones-tab:hover {
+  color: #333;
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.milestones-tab.active {
+  background: #fff;
+  color: #1d78d3;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.milestones-tab svg {
+  flex-shrink: 0;
+}
+
+.milestones-tab-content {
+  animation: fadeIn 0.25s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .milestones-project-card-inner {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .milestones-project-card-icon {
+    margin-top: 0;
+  }
+
+  .milestones-project-form {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .milestones-project-actions {
+    width: 100%;
+  }
+
+  .milestones-project-actions .ud-btn {
+    flex: 1;
+  }
+
+  .milestones-tabs {
+    width: 100%;
+  }
+
+  .milestones-tab {
+    flex: 1;
+    justify-content: center;
+  }
+}

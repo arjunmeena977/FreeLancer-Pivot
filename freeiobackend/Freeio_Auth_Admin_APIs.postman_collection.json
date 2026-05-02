@@ -1,0 +1,323 @@
+{
+	"info": {
+		"_postman_id": "auth-admin-collection-2025",
+		"name": "Freeio - Auth & Admin APIs",
+		"description": "Complete authentication and admin user management APIs for Freeio platform. Includes login, signup, and admin account creation with role-based access control.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Authentication",
+			"item": [
+				{
+					"name": "1. Register Client",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"user_name\": \"johndoe\",\n  \"user_email\": \"john.doe@example.com\",\n  \"user_password\": \"password123\",\n  \"first_name\": \"John\",\n  \"last_name\": \"Doe\",\n  \"agree_terms\": true,\n  \"user_type\": \"client\",\n  \"is_age_confirmed\": true\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/register",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"auth",
+								"register"
+							]
+						},
+						"description": "Register a new client account. Client users can post projects and hire freelancers."
+					},
+					"response": []
+				},
+				{
+					"name": "2. Register Freelancer",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"user_name\": \"janesmithdev\",\n  \"user_email\": \"jane.smith@example.com\",\n  \"user_password\": \"password123\",\n  \"first_name\": \"Jane\",\n  \"last_name\": \"Smith\",\n  \"agree_terms\": true,\n  \"user_type\": \"freelancer\",\n  \"is_age_confirmed\": true\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/register",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"auth",
+								"register"
+							]
+						},
+						"description": "Register a new freelancer account. Freelancers can bid on projects and offer services."
+					},
+					"response": []
+				},
+				{
+					"name": "3. Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Save tokens for authenticated requests",
+									"if (pm.response.code === 200) {",
+									"    const response = pm.response.json();",
+									"    pm.environment.set('access_token', response.session.access_token);",
+									"    pm.environment.set('refresh_token', response.session.refresh_token);",
+									"    pm.environment.set('user_id', response.user.id);",
+									"    pm.environment.set('user_type', response.user.user_type);",
+									"    pm.environment.set('admin_role', response.user.admin_role || '');",
+									"    console.log('✅ Logged in as:', response.user.user_type);",
+									"    if (response.user.admin_role) {",
+									"        console.log('Admin Role:', response.user.admin_role);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"user_email\": \"john.doe@example.com\",\n  \"user_password\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						},
+						"description": "Login with email and password. Returns user info, access_token and refresh_token. Supports all user types: client, freelancer, admin, subadmin."
+					},
+					"response": []
+				},
+				{
+					"name": "4. Login as Admin",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Save tokens for admin requests",
+									"if (pm.response.code === 200) {",
+									"    const response = pm.response.json();",
+									"    pm.environment.set('admin_access_token', response.session.access_token);",
+									"    pm.environment.set('admin_refresh_token', response.session.refresh_token);",
+									"    pm.environment.set('admin_user_id', response.user.id);",
+									"    pm.environment.set('admin_role', response.user.admin_role);",
+									"    console.log('✅ Admin logged in:', response.user.admin_role);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"user_email\": \"superadmin@freeio.com\",\n  \"user_password\": \"admin123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						},
+						"description": "Login as admin user. Returns admin_role field for role-based dashboard routing."
+					},
+					"response": []
+				}
+			],
+			"description": "User authentication endpoints - register, login, and role-based access"
+		},
+		{
+			"name": "Admin Management",
+			"item": [
+				{
+					"name": "1. Create Super Admin",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"user_name\": \"superadmin\",\n  \"user_email\": \"superadmin@freeio.com\",\n  \"user_password\": \"admin123\",\n  \"first_name\": \"Super\",\n  \"last_name\": \"Admin\",\n  \"agree_terms\": true,\n  \"user_type\": \"admin\",\n  \"admin_role\": \"super_admin\",\n  \"is_age_confirmed\": true,\n  \"from_frontend\": false\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/register",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"auth",
+								"register"
+							]
+						},
+						"description": "Create Super Admin account with full system access. Set from_frontend=false to bypass public registration restrictions."
+					},
+					"response": []
+				},
+				{
+					"name": "2. Create Finance Admin",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"user_name\": \"financeadmin\",\n  \"user_email\": \"financeadmin@freeio.com\",\n  \"user_password\": \"admin123\",\n  \"first_name\": \"Finance\",\n  \"last_name\": \"Admin\",\n  \"agree_terms\": true,\n  \"user_type\": \"admin\",\n  \"admin_role\": \"finance_admin\",\n  \"is_age_confirmed\": true,\n  \"from_frontend\": false\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/register",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"auth",
+								"register"
+							]
+						},
+						"description": "Create Finance Admin for managing transactions, payouts, and financial operations."
+					},
+					"response": []
+				},
+				{
+					"name": "3. Create Support Admin",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"user_name\": \"supportadmin\",\n  \"user_email\": \"supportadmin@freeio.com\",\n  \"user_password\": \"admin123\",\n  \"first_name\": \"Support\",\n  \"last_name\": \"Admin\",\n  \"agree_terms\": true,\n  \"user_type\": \"admin\",\n  \"admin_role\": \"support_admin\",\n  \"is_age_confirmed\": true,\n  \"from_frontend\": false\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/register",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"auth",
+								"register"
+							]
+						},
+						"description": "Create Support Admin for handling tickets, customer support, and user assistance."
+					},
+					"response": []
+				},
+				{
+					"name": "4. Create Marketing Admin",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"user_name\": \"marketingadmin\",\n  \"user_email\": \"marketingadmin@freeio.com\",\n  \"user_password\": \"admin123\",\n  \"first_name\": \"Marketing\",\n  \"last_name\": \"Admin\",\n  \"agree_terms\": true,\n  \"user_type\": \"admin\",\n  \"admin_role\": \"marketing_admin\",\n  \"is_age_confirmed\": true,\n  \"from_frontend\": false\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/register",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"auth",
+								"register"
+							]
+						},
+						"description": "Create Marketing Admin for managing campaigns, analytics, and promotional activities."
+					},
+					"response": []
+				},
+				{
+					"name": "5. Create Content Admin",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"user_name\": \"contentadmin\",\n  \"user_email\": \"contentadmin@freeio.com\",\n  \"user_password\": \"admin123\",\n  \"first_name\": \"Content\",\n  \"last_name\": \"Admin\",\n  \"agree_terms\": true,\n  \"user_type\": \"admin\",\n  \"admin_role\": \"content_admin\",\n  \"is_age_confirmed\": true,\n  \"from_frontend\": false\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/register",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"auth",
+								"register"
+							]
+						},
+						"description": "Create Content Admin for content moderation, reviews, and content management."
+					},
+					"response": []
+				}
+			],
+			"description": "Admin user creation and management. All 5 admin roles supported."
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:2004/api",
+			"type": "string"
+		}
+	]
+}

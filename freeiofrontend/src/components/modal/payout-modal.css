@@ -1,0 +1,137 @@
+.payout-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  background: rgba(10, 18, 32, 0.55);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.payout-modal-card {
+  width: min(620px, 100%);
+  background: #ffffff;
+  border-radius: 18px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 32px 60px rgba(15, 23, 42, 0.25);
+  overflow: hidden;
+  max-height: calc(100vh - 48px);
+  display: flex;
+  flex-direction: column;
+}
+
+.payout-modal-header {
+  padding: 20px 24px 16px;
+  background: #ffffff;
+  color: #0f172a;
+  border-bottom: 1px solid #e7eef7;
+  position: relative;
+}
+
+.payout-modal-header::before {
+  content: "";
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  top: 0;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #1d78d3 0%, #3d8fe0 55%, #1d78d3 100%);
+}
+
+.payout-modal-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(11, 99, 206, 0.25);
+  background: linear-gradient(120deg, rgba(11, 99, 206, 0.1), rgba(47, 181, 255, 0.12), rgba(25, 118, 210, 0.12));
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #0b63ce;
+}
+
+.payout-modal-title {
+  margin: 8px 0 2px;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.payout-modal-subtitle {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #64748b;
+}
+
+.payout-modal-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  border: 1px solid #e2e8f0;
+  background: #f1f5f9;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  color: #0f172a;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.payout-modal-body {
+  padding: 20px 24px 10px;
+  background: #ffffff;
+  overflow-y: auto;
+}
+
+.payout-modal-body .form-control,
+.payout-modal-body .form-select {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 10px 12px;
+  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.03);
+}
+
+.payout-modal-body .form-control:focus,
+.payout-modal-body .form-select:focus {
+  border-color: #2fb5ff;
+  box-shadow: 0 0 0 3px rgba(47, 181, 255, 0.2);
+}
+
+.payout-modal-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  margin-bottom: 16px;
+}
+
+.payout-modal-footer {
+  padding: 16px 24px 22px;
+  background: #f8fafc;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  border-top: 1px solid #e7eef7;
+}
+
+@media (max-width: 576px) {
+  .payout-modal-header,
+  .payout-modal-body,
+  .payout-modal-footer {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .payout-modal-title {
+    font-size: 1.1rem;
+  }
+}
