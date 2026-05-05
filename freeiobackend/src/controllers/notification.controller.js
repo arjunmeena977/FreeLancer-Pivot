@@ -3,7 +3,7 @@ import { NotificationService } from "../services/notification.service.js";
 export class NotificationController {
   static async getNotifications(req, res) {
     try {
-      const user_id = req.user.id;
+      const user_id = req.user.user_id;
       const { limit = 50, offset = 0 } = req.query;
       
       const notifications = await NotificationService.getUserNotifications(
@@ -21,7 +21,7 @@ export class NotificationController {
 
   static async getUnreadCount(req, res) {
     try {
-      const user_id = req.user.id;
+      const user_id = req.user.user_id;
       const count = await NotificationService.getUnreadCount(user_id);
       
       return res.status(200).json({ count });
@@ -45,7 +45,7 @@ export class NotificationController {
 
   static async markAllAsRead(req, res) {
     try {
-      const user_id = req.user.id;
+      const user_id = req.user.user_id;
       const notifications = await NotificationService.markAllAsRead(user_id);
       
       return res.status(200).json({ 

@@ -14,10 +14,10 @@ export default function MembershipPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
 
-  const planName = selectedPlan?.name || "Plus Membership";
+  const planName = selectedPlan?.name || "Pro Membership";
   const planBilling = selectedPlan?.billingCycle || "monthly";
   const planPrice = selectedPlan?.price;
-  const planType = selectedPlan?.planType || "plus";
+  const planType = selectedPlan?.planType || "pro";
 
   // Handle start plan
   const handleStartTrial = async () => {

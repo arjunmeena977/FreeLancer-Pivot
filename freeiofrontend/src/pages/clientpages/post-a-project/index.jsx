@@ -616,61 +616,49 @@ export default function PostProject() {
                       {project.budgetType === 'fixed' ? (
                         <div className="col-md-6">
                           <label className="form-label fw-semibold">
-                            Fixed Budget <span className="text-danger">*</span>
+                            Fixed Budget ($ USD) <span className="text-danger">*</span>
                           </label>
-                          <div className="input-group">
-                            <span className="input-group-text">$</span>
-                            <input
-                              type="number"
-                              name="fixedBudget"
-                              className={`form-control ${errors.fixedBudget ? 'is-invalid' : ''}`}
-                              value={project.fixedBudget}
-                              onChange={handleChange}
-                              placeholder="500"
-                              min="0"
-                            />
-                            <span className="input-group-text">USD</span>
-                          </div>
+                          <input
+                            type="number"
+                            name="fixedBudget"
+                            className={`form-control ${errors.fixedBudget ? 'is-invalid' : ''}`}
+                            value={project.fixedBudget}
+                            onChange={handleChange}
+                            placeholder="e.g. 500"
+                            min="0"
+                          />
                           {errors.fixedBudget && <div className="text-danger small mt-1">{errors.fixedBudget}</div>}
                         </div>
                       ) : (
                         <>
                           <div className="col-md-6">
                             <label className="form-label fw-semibold">
-                              Minimum Hourly Rate <span className="text-danger">*</span>
+                              Minimum Hourly Rate ($/hr) <span className="text-danger">*</span>
                             </label>
-                            <div className="input-group">
-                              <span className="input-group-text">$</span>
-                              <input
-                                type="number"
-                                name="minHourlyRate"
-                                className={`form-control ${errors.minHourlyRate ? 'is-invalid' : ''}`}
-                                value={project.minHourlyRate}
-                                onChange={handleChange}
-                                placeholder="15"
-                                min="0"
-                              />
-                              <span className="input-group-text">/hr</span>
-                            </div>
+                            <input
+                              type="number"
+                              name="minHourlyRate"
+                              className={`form-control ${errors.minHourlyRate ? 'is-invalid' : ''}`}
+                              value={project.minHourlyRate}
+                              onChange={handleChange}
+                              placeholder="e.g. 15"
+                              min="0"
+                            />
                             {errors.minHourlyRate && <div className="text-danger small mt-1">{errors.minHourlyRate}</div>}
                           </div>
                           <div className="col-md-6">
                             <label className="form-label fw-semibold">
-                              Maximum Hourly Rate <span className="text-danger">*</span>
+                              Maximum Hourly Rate ($/hr) <span className="text-danger">*</span>
                             </label>
-                            <div className="input-group">
-                              <span className="input-group-text">$</span>
-                              <input
-                                type="number"
-                                name="maxHourlyRate"
-                                className={`form-control ${errors.maxHourlyRate ? 'is-invalid' : ''}`}
-                                value={project.maxHourlyRate}
-                                onChange={handleChange}
-                                placeholder="50"
-                                min="0"
-                              />
-                              <span className="input-group-text">/hr</span>
-                            </div>
+                            <input
+                              type="number"
+                              name="maxHourlyRate"
+                              className={`form-control ${errors.maxHourlyRate ? 'is-invalid' : ''}`}
+                              value={project.maxHourlyRate}
+                              onChange={handleChange}
+                              placeholder="e.g. 50"
+                              min="0"
+                            />
                             {errors.maxHourlyRate && <div className="text-danger small mt-1">{errors.maxHourlyRate}</div>}
                           </div>
                         </>

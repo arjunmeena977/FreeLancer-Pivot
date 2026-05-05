@@ -170,7 +170,7 @@ export default function ClientProjects() {
                         
                         return (
                           <div className="col-12 col-md-6" key={project.project_id}>
-                            <Link to={`/clientpages/project-single/${project.project_id}`} className="text-decoration-none">
+                            <Link to={`/project-single/${project.project_id}`} className="text-decoration-none">
                               <div className="card h-100 shadow-sm hover:shadow-lg transition-shadow">
                                 <div className="card-body">
                                   <div className="d-flex justify-content-between align-items-start mb-2">

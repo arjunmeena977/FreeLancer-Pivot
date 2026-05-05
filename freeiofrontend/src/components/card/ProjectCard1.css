@@ -140,28 +140,72 @@
   color: #c74949;
 }
 
+.project-row-header-wrapper {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 10px;
+}
+
+.project-row-title-group {
+  flex: 1;
+}
+
+.project-row-time {
+  display: inline-flex;
+  align-items: center;
+  color: #708296;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.project-row-budget-block {
+  text-align: right;
+  margin-bottom: 16px;
+}
+
+.project-row-budget-text {
+  font-size: 17px;
+  font-weight: 700;
+  color: #1f2f3d;
+  margin: 0;
+  line-height: 1.3;
+}
+
+.project-row-budget-type {
+  display: inline-block;
+  font-size: 11px;
+  color: #708296;
+  font-weight: 500;
+  margin-top: 2px;
+}
+
 .project-row-side {
   border-left: 1px solid #edf1f6;
   padding-left: 20px;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+  align-items: stretch;
   justify-content: space-between;
-  gap: 12px;
+  gap: 14px;
+  min-width: 200px;
 }
 
 .project-row-metrics {
-  width: 100%;
-  display: grid;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
   gap: 8px;
+  width: 100%;
 }
 
 .project-row-metric {
-  text-align: right;
+  text-align: center;
+  flex: 1;
 }
 
 .metric-label {
-  margin-bottom: 2px;
+  margin-top: 2px;
   color: #6d7f92;
   font-size: 12px;
   font-weight: 500;
@@ -170,22 +214,15 @@
 .metric-value {
   margin: 0;
   color: #1f2f3d;
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 700;
 }
 
-.project-row-meta {
-  width: 100%;
+.project-row-actions {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-}
-
-.project-row-time {
-  color: #708296;
-  font-size: 12px;
-  white-space: nowrap;
+  gap: 10px;
+  width: 100%;
 }
 
 .project-row-save {
@@ -193,21 +230,34 @@
   background: #fff;
   color: #5c7085;
   border-radius: 8px;
-  width: 30px;
-  height: 30px;
+  width: 44px;
+  height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.project-row-save:hover {
+  background: #f8fafc;
 }
 
 .project-row-save.active {
-  border-color: #1d78d3;
-  color: #1d78d3;
-  background: #edf5ff;
+  border-color: #ff5b5b;
+  color: #ff5b5b;
+  background: #fff1f1;
 }
 
 .project-row-cta {
-  min-width: 180px;
+  flex-grow: 1;
+  text-align: center;
+  padding: 0 16px;
+  height: 44px;
+  line-height: 42px;
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
 }
 

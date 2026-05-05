@@ -1,4 +1,5 @@
-import { project1 } from "@/data/product";
+import { useState, useEffect } from "react";
+import { browseProjects } from "@/services/freelancerApi";
 import ListingOption4 from "../element/ListingOption4";
 import Pagination1 from "./Pagination1";
 import ProjectCard1 from "../card/ProjectCard1";
@@ -12,6 +13,49 @@ export default function Listing9() {
   const getJobType = listingStore((state) => state.getJobType);
   const getLevel = listingStore((state) => state.getLevel);
   const getBestSeller = listingStore((state) => state.getBestSeller);
+
+  const [projects, setProjects] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchProjects = async () => {
+      try {
+        setLoading(true);
+        // Fetch up to 100 projects for local filtering (simple approach for public listing)
+        const response = await browseProjects({ limit: 100, offset: 0 });
+        const projectsData = response?.data?.data || response?.data || response || [];
+        const rawData = Array.isArray(projectsData) ? projectsData : [];
+        
+        // Map backend format to frontend card format
+        const transformedProjects = rawData.map(project => ({
+          id: project.project_id || project.id,
+          title: project.title || 'Untitled Project',
+          brief: project.description || project.brief || '',
+          location: project.location || 'Remote',
+          tags: project.skills_required || project.skills || project.tags || [],
+          price: {
+            min: project.budget_min || project.fixed_budget || 0,
+            max: project.budget_max || project.fixed_budget || 0
+          },
+          totalBids: project.total_bids || 0,
+          category: project.category || 'General',
+          type: project.budget_type || project.type || 'fixed',
+          jobType: project.budget_type || project.type || 'fixed',
+          level: project.experience_level || project.expertise_level || project.level || 'intermediate',
+          createdAt: project.created_at || new Date().toISOString(),
+          img: "https://ui-avatars.com/api/?name=Freeio&size=60&background=1d78d3&color=fff&bold=true",
+          clientName: project.client_name,
+        }));
+        
+        setProjects(transformedProjects);
+      } catch (error) {
+        console.error("Error fetching projects:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchProjects();
+  }, []);
 
   // category filter
   const categoryFilter = (item) =>
@@ -47,18 +91,32 @@ export default function Listing9() {
         <div className="container">
           <ListingOption4 />
           <div className="row">
-            {project1
-              .slice(0, 16)
-              .filter(categoryFilter)
-              .filter(priceFilter)
-              .filter(jobTypeFilter)
-              .filter(levelFilter)
-              .filter(sortByFilter)
-              .map((item, i) => (
-                <div key={i} className="col-md-6 col-xl-12">
-                  <ProjectCard1 data={item} />
+            {loading ? (
+              <div className="col-12 text-center py-5">
+                <div className="spinner-border text-primary" role="status">
+                  <span className="visually-hidden">Loading...</span>
                 </div>
-              ))}
+                <p className="mt-3">Loading projects...</p>
+              </div>
+            ) : projects.length === 0 ? (
+              <div className="col-12 text-center py-5">
+                <h4>No projects found</h4>
+                <p className="text-muted">Try adjusting your filters or check back later.</p>
+              </div>
+            ) : (
+              projects
+                .slice(0, 16)
+                .filter(categoryFilter)
+                .filter(priceFilter)
+                .filter(jobTypeFilter)
+                .filter(levelFilter)
+                .filter(sortByFilter)
+                .map((item, i) => (
+                  <div key={i} className="col-md-6 col-xl-12">
+                    <ProjectCard1 data={item} />
+                  </div>
+                ))
+            )}
           </div>
           <div className="mt30">
             <Pagination1 />

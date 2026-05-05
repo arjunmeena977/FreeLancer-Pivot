@@ -47,9 +47,9 @@ i18n
   .init({
     resources,
     fallbackLng: 'en',
-    lng: localStorage.getItem('selected_language') || 'en',
+    lng: localStorage.getItem('selected_language') || localStorage.getItem('i18nextLng') || 'en',
     detection: {
-      order: ['localStorage', 'navigator'],
+      order: ['localStorage'],
       caches: ['localStorage']
     },
     interpolation: {

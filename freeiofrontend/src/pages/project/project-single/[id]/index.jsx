@@ -8,6 +8,7 @@ import TabSection1 from "@/components/section/TabSection1";
 
 import MetaComponent from "@/components/common/MetaComponent";
 import { getProjectById } from "@/services/freelancerApi";
+import { project1 } from "@/data/product";
 
 const metadata = {
   title: "Freeio - Freelance Marketplace | Project Single",
@@ -24,8 +25,32 @@ export default function ProjectPageSingle11() {
       try {
         setLoading(true);
         setError(null);
-        const data = await getProjectById(id);
-        setProject(data);
+
+        // First try the API
+        try {
+          const data = await getProjectById(id);
+          setProject(data);
+          return;
+        } catch (apiErr) {
+          // API failed — try local mock data as fallback
+          const numericId = parseInt(id, 10);
+          const localProject = project1.find((p) => p.id === numericId || p.id === id);
+          if (localProject) {
+            // Normalize local data shape to match what ProjectDetail1 expects
+            setProject({
+              ...localProject,
+              description: localProject.brief,
+              skills: localProject.skills || localProject.tags || [],
+              budget_min: localProject.price?.min,
+              budget_max: localProject.price?.max,
+              project_type: localProject.projectType || "Fixed Price",
+              created_at: localProject.createdAt,
+            });
+            return;
+          }
+          // No local fallback either
+          throw apiErr;
+        }
       } catch (err) {
         console.error("Error fetching project:", err);
         setError(err.message || "Failed to load project details");

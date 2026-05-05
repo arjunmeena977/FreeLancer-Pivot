@@ -1,7 +1,8 @@
-﻿import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { LANGUAGES, formatLanguageLabel } from "@/data/preferences";
 import { useDeepLTranslation } from "@/hooks/useDeepLTranslation";
+import { triggerGoogleTranslate } from "@/utils/googleTranslate";
 import "./languageSelector.css";
 
 export default function LanguageSelector() {
@@ -19,6 +20,9 @@ export default function LanguageSelector() {
   const handleLanguageChange = async (language) => {
     try {
       setIsTranslating(true);
+      
+      // Trigger Google Translate for the entire website
+      triggerGoogleTranslate(language.code);
       
       // Use DeepL translation for enhanced language switching
       await translateAndChangeLanguage(language.code);
@@ -85,7 +89,7 @@ export default function LanguageSelector() {
   // no slider arrows; languages will wrap or overflow horizontally
 
   return (
-    <div className="language-selector-bar">
+    <div className="language-selector-bar notranslate">
       <div className="language-selector-wrapper">
         <div className="language-selector-header">
           <div className="language-heading">

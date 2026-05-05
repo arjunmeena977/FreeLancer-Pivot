@@ -58,7 +58,7 @@ export class FreelancerProfileRepo {
       }
     });
 
-    fields.push(`updated_date = CURRENT_TIMESTAMP`);
+    fields.push(`updated_at = CURRENT_TIMESTAMP`);
     values.push(freelancer_id);
 
     const query = `UPDATE freelancer_profiles SET ${fields.join(', ')} WHERE freelancer_id = $${paramIndex} RETURNING *`;

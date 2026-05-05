@@ -330,6 +330,10 @@ export class PublicController {
 
   static async getProjectBySlug(req, res) {
     try {
+      const param = req.params.slug;
+      const isNumeric = /^\d+$/.test(param);
+      const whereClause = isNumeric ? "p.project_id = $1 OR p.slug = $1" : "p.slug = $1";
+
       const result = await pool.query(
         `SELECT p.*, 
             a.user_name as client_name,
@@ -338,9 +342,9 @@ export class PublicController {
             a.last_name as client_last_name
          FROM projects p
          LEFT JOIN accounts a ON p.client_id = a.user_id
-         WHERE p.slug = $1
+         WHERE ${whereClause}
          LIMIT 1`,
-        [req.params.slug]
+        [param]
       );
 
       if (result.rows.length === 0) {

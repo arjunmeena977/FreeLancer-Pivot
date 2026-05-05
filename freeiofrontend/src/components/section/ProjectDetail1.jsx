@@ -7,6 +7,7 @@ import ProjectContactWidget1 from "../element/ProjectContactWidget1";
 import useScreen from "@/hook/useScreen";
 import { useState, useEffect, useRef } from "react";
 import { createBid, getProjectBids } from "@/services/freelancerApi";
+import { useAuth } from "@/context/AuthContext";
 
 export default function ProjectDetail1({ project }) {
   const isMatchedScreen = useScreen(1216);
@@ -63,6 +64,8 @@ export default function ProjectDetail1({ project }) {
     }, 100);
   };
 
+  const { isAuthenticated, user } = useAuth();
+
   const handleBidFormChange = (e) => {
     const { name, value } = e.target;
     setBidForm(prev => ({ ...prev, [name]: value }));
@@ -70,6 +73,17 @@ export default function ProjectDetail1({ project }) {
 
   const handleSubmitBid = async (e) => {
     e.preventDefault();
+    
+    if (!isAuthenticated) {
+      setSubmitError("You must be logged in to submit a proposal.");
+      return;
+    }
+
+    if (user?.user_type !== 'freelancer') {
+      setSubmitError("Only freelancers can submit proposals. Please switch your account type or login as a freelancer.");
+      return;
+    }
+
     setIsSubmitting(true);
     setSubmitError(null);
     setSubmitSuccess(false);
@@ -107,7 +121,11 @@ export default function ProjectDetail1({ project }) {
       }, 2000);
     } catch (error) {
       console.error("Error submitting bid:", error);
-      setSubmitError(error.response?.data?.error || error.message || "Failed to submit bid. Please try again.");
+      if (error.response?.status === 401) {
+        setSubmitError("Your session has expired or you are not logged in. Please login to submit a proposal.");
+      } else {
+        setSubmitError(error.response?.data?.error || error.message || "Failed to submit bid. Please try again.");
+      }
     } finally {
       setIsSubmitting(false);
     }

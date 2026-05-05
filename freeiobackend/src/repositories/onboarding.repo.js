@@ -106,7 +106,7 @@ export class OnboardingRepo {
     const result = await pool.query(
       `UPDATE freelancer_profiles 
        SET title = $1, bio = $2, slug = $3, meta_title = $4, meta_description = $5,
-           updated_date = CURRENT_TIMESTAMP
+           updated_at = CURRENT_TIMESTAMP
        WHERE freelancer_id = $6
        RETURNING *`,
       [title, bio, slug, meta_title, meta_description, freelancerId]

@@ -40,21 +40,54 @@ export class ProfileService {
 
   static async updateProfile(freelancer_id, updates) {
     try {
-      const normalizedUpdates = { ...updates };
-      if (normalizedUpdates.title) {
-        normalizedUpdates.slug = await generateUniqueSlug({
+      const accountUpdates = {};
+      const profileUpdates = {};
+      const accountFields = ['user_name', 'first_name', 'last_name', 'user_email'];
+
+      for (const [key, value] of Object.entries(updates)) {
+        if (accountFields.includes(key)) {
+          accountUpdates[key] = value;
+        } else if (key === 'tagline') {
+          profileUpdates.title = value;
+        } else if (key === 'preferred_language' || key === 'preferred_currency') {
+          // Ignore for now, these are kept in local storage in frontend
+        } else {
+          profileUpdates[key] = value;
+        }
+      }
+
+      if (Object.keys(accountUpdates).length > 0) {
+        const setClauses = [];
+        const values = [];
+        let i = 1;
+        for (const [key, val] of Object.entries(accountUpdates)) {
+          setClauses.push(`${key} = $${i}`);
+          values.push(val);
+          i++;
+        }
+        values.push(freelancer_id);
+        const query = `UPDATE accounts SET ${setClauses.join(', ')} WHERE user_id = $${i}`;
+        await pool.query(query, values);
+      }
+
+      if (Object.keys(profileUpdates).length === 0) {
+        return { message: "Account updated successfully" };
+      }
+
+      if (profileUpdates.title) {
+        profileUpdates.slug = await generateUniqueSlug({
           table: 'freelancer_profiles',
-          value: normalizedUpdates.title,
+          value: profileUpdates.title,
           excludeIdField: 'freelancer_id',
           excludeIdValue: freelancer_id,
         });
-        normalizedUpdates.meta_title = buildMetaTitle(normalizedUpdates.title);
+        profileUpdates.meta_title = buildMetaTitle(profileUpdates.title);
       }
-      if (normalizedUpdates.bio) {
-        normalizedUpdates.meta_description = buildMetaDescription(normalizedUpdates.bio);
+      if (profileUpdates.bio) {
+        profileUpdates.meta_description = buildMetaDescription(profileUpdates.bio);
       }
 
-      const profile = await FreelancerProfileRepo.update(freelancer_id, normalizedUpdates);
+      const profile = await FreelancerProfileRepo.update(freelancer_id, profileUpdates);
       return profile;
     } catch (error) {
       throw new Error(`Failed to update profile: ${error.message}`);
