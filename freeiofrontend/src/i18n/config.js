@@ -1,7 +1,5 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import LanguageDetector from 'i18next-browser-languagedetector';
-
 // Import all translations
 import en from './locales/en.json';
 import es from './locales/es.json';
@@ -41,17 +39,23 @@ const resources = {
   ms: { translation: ms }
 };
 
+const storedLang = localStorage.getItem('selected_language') || localStorage.getItem('preferred_language');
+let defaultLng = 'en';
+if (storedLang) {
+  try {
+    const parsed = JSON.parse(storedLang);
+    defaultLng = parsed.code || 'en';
+  } catch (e) {
+    defaultLng = storedLang;
+  }
+}
+
 i18n
-  .use(LanguageDetector)
   .use(initReactI18next)
   .init({
     resources,
     fallbackLng: 'en',
-    lng: localStorage.getItem('selected_language') || localStorage.getItem('i18nextLng') || 'en',
-    detection: {
-      order: ['localStorage'],
-      caches: ['localStorage']
-    },
+    lng: defaultLng,
     interpolation: {
       escapeValue: false
     }

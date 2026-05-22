@@ -4,6 +4,7 @@ import { getPublicFreelancerProfile } from "@/services/publicApi";
 import MetaComponent from "@/components/common/MetaComponent";
 import ClientDashboardLayout from "@/components/dashboard/ClientDashboardLayout";
 import MobileNavigation2 from "@/components/header/MobileNavigation2";
+import Header16 from "@/components/header/Header16";
 
 const metadata = {
   title: "Freelancer Profile - Freeio",
@@ -694,7 +695,7 @@ export default function FreelancerProfile() {
                     <div className="card border-0 shadow-sm mb-4">
                       <div className="card-body p-5 text-center">
                         <i className="flaticon-user" style={{ fontSize: "4rem", color: "#ddd" }}></i>
-                        <h5 className="mt-3 text-muted">This freelancer hasn't completed their profile yet.</h5>
+                        <h5 className="mt-3 text-muted">{"This freelancer hasn't completed their profile yet."}</h5>
                       </div>
                     </div>
                   )}

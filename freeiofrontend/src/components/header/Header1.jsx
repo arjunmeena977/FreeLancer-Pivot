@@ -4,7 +4,6 @@ import { useLocation } from "react-router-dom";
 import Navigation from "./Navigation";
 import useStickyMenu from "@/hook/useStickyMenu";
 import MobileNavigation1 from "./MobileNavigation1";
-import LanguageSelector from "./LanguageSelector";
 
 export default function Header1() {
   const sticky = useStickyMenu(50);
@@ -13,7 +12,6 @@ export default function Header1() {
 
   return (
     <>
-      <LanguageSelector />
       <header
         className={`header-nav nav-homepage-style freelancer-menu stricky main-menu animated ${isHomePage ? "home-header" : ""} ${
           sticky ? "slideInDown stricky-fixed" : "slideIn"

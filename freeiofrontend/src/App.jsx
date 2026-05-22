@@ -1,4 +1,5 @@
 import Header1 from "@/components/header/Header1";
+import LanguageSelector from "@/components/header/LanguageSelector";
 
 import "./globals.css";
 import "./styles/freelancepivot-colors.css";
@@ -341,6 +342,7 @@ function App() {
           : ""
       }`}
     >
+      <LanguageSelector />
       {!footer.some((p) => pathname === p || pathname.startsWith(`${p}/`)) ? (
         <div className="wrapper ovh mm-page mm-slideout">
           {header1.find(

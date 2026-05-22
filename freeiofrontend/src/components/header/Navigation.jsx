@@ -28,6 +28,9 @@ export default function Navigation({ id, className = "" }) {
               <Link
                 key={entry.id}
                 to={entry.path}
+                onClick={() => {
+                  if (document.activeElement) document.activeElement.blur();
+                }}
                 className={`find-work-option ${entry.featured ? "is-featured" : ""} ${
                   isPathActive(entry.path) ? "is-active" : ""
                 }`}
@@ -46,7 +49,14 @@ export default function Navigation({ id, className = "" }) {
           <div className="find-work-mega-right">
             <div className="find-work-card-grid">
               {megaMenu.cards?.map((card) => (
-                <Link key={card.id} to={card.path} className="find-work-card">
+                <Link 
+                  key={card.id} 
+                  to={card.path} 
+                  className="find-work-card"
+                  onClick={() => {
+                    if (document.activeElement) document.activeElement.blur();
+                  }}
+                >
                   <span
                     className="find-work-card-image"
                     style={{ backgroundImage: `url(${card.image})` }}
@@ -59,7 +69,13 @@ export default function Navigation({ id, className = "" }) {
               <span className="find-work-mega-footer-title">
                 {megaMenu.popularLabel || "Other popular jobs"}
               </span>
-              <Link to={megaMenu.viewMorePath || "/job-2"} className="find-work-view-more">
+              <Link 
+                to={megaMenu.viewMorePath || "/job-2"} 
+                className="find-work-view-more"
+                onClick={() => {
+                  if (document.activeElement) document.activeElement.blur();
+                }}
+              >
                 {megaMenu.viewMoreLabel || "View more"} <i className="fas fa-angle-right" />
               </Link>
             </div>
@@ -94,6 +110,9 @@ export default function Navigation({ id, className = "" }) {
             ) : (
               <Link
                 to={item.path}
+                onClick={() => {
+                  if (document.activeElement) document.activeElement.blur();
+                }}
                 className={`list-item
                                 ${isPathActive(item.path) ? "ui-active" : ""}`}
               >
@@ -121,7 +140,12 @@ export default function Navigation({ id, className = "" }) {
                           {item2.children && <span className="arrow "></span>}
                         </a>
                       ) : (
-                        <Link to={item2.path}>
+                        <Link 
+                          to={item2.path}
+                          onClick={() => {
+                            if (document.activeElement) document.activeElement.blur();
+                          }}
+                        >
                           <span className="title">{item2.name}</span>
                         </Link>
                       )}
@@ -138,7 +162,14 @@ export default function Navigation({ id, className = "" }) {
                                   : ""
                               }
                             >
-                              <Link to={item3.path}>{item3.name}</Link>
+                              <Link 
+                                to={item3.path}
+                                onClick={() => {
+                                  if (document.activeElement) document.activeElement.blur();
+                                }}
+                              >
+                                {item3.name}
+                              </Link>
                             </li>
                           ))}
                         </ul>

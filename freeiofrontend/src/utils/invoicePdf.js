@@ -1,6 +1,34 @@
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 
+const getCurrentUser = () => {
+  try {
+    const userJson = localStorage.getItem("user");
+    if (userJson) {
+      const parsed = JSON.parse(userJson);
+      return {
+        name: parsed.first_name ? `${parsed.first_name} ${parsed.last_name || ""}`.trim() : (parsed.user_name || parsed.email || "Customer"),
+        email: parsed.email || parsed.user_email || "",
+      };
+    }
+  } catch (error) {
+    console.warn("Failed to get current user for invoice", error);
+  }
+  return { name: "Customer", email: "" };
+};
+
+const formatMoney = (amount, currency = "USD") => {
+  try {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: currency || "USD",
+      maximumFractionDigits: 2,
+    }).format(Number(amount));
+  } catch (e) {
+    return `${currency || "$"}${Number(amount).toFixed(2)}`;
+  }
+};
+
 const normalizeInvoiceForPdf = (inv) => {
   // Support both shapes used in the app:
   // - Client invoices page: { id, date, amount, currency, method, status }

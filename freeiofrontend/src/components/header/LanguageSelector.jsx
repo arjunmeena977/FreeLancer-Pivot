@@ -67,22 +67,38 @@ export default function LanguageSelector() {
   // keep a ref for potential future enhancements (no slider behavior)
 
   useEffect(() => {
+    let langToSet = 'en';
     const stored = localStorage.getItem("preferred_language");
+    
     if (stored) {
-      const parsed = JSON.parse(stored);
-      if (parsed?.code) {
-        setSelectedLanguage(parsed.code);
-        document.documentElement.lang = parsed.code;
-        i18n.changeLanguage(parsed.code); // Load translations for stored language
-        return;
+      try {
+        const parsed = JSON.parse(stored);
+        if (parsed?.code) {
+          langToSet = parsed.code;
+        }
+      } catch (e) {
+        console.error("Failed to parse preferred_language", e);
+      }
+    } else {
+      const fallback = localStorage.getItem("selected_language");
+      if (fallback) {
+        langToSet = fallback;
       }
     }
 
-    const fallback = localStorage.getItem("selected_language");
-    if (fallback) {
-      setSelectedLanguage(fallback);
-      document.documentElement.lang = fallback;
-      i18n.changeLanguage(fallback); // Load translations for fallback language
+    setSelectedLanguage(langToSet);
+    document.documentElement.lang = langToSet;
+    i18n.changeLanguage(langToSet);
+
+    // Synchronize Google Translate with the React state
+    if (langToSet === 'en') {
+      // Clear Google Translate cookies to force English and prevent stale translations
+      document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+      document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; domain=" + location.hostname + "; path=/;";
+      document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; domain=." + location.hostname + "; path=/;";
+    } else {
+      // If a different language was previously selected, trigger Google Translate
+      setTimeout(() => triggerGoogleTranslate(langToSet), 500);
     }
   }, [i18n]);
 

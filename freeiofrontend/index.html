@@ -11,6 +11,25 @@
 
     <title>Freeio - Freelance Marketplace ReactJs Template</title>
     <script type="text/javascript">
+      // Force clear Google Translate cookie on load if default language is English
+      try {
+        var storedLang = localStorage.getItem('preferred_language') || localStorage.getItem('selected_language');
+        var isEnglish = true;
+        if (storedLang) {
+          if (storedLang.includes('"code"')) {
+            var match = storedLang.match(/"code"\s*:\s*"([^"]+)"/);
+            if (match && match[1] && match[1] !== 'en') isEnglish = false;
+          } else if (storedLang !== 'en') {
+            isEnglish = false;
+          }
+        }
+        if (isEnglish) {
+          document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+          document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; domain=" + location.hostname + "; path=/;";
+          document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; domain=." + location.hostname + "; path=/;";
+        }
+      } catch(e) {}
+
       function googleTranslateElementInit() {
         new google.translate.TranslateElement({
           pageLanguage: 'en',
@@ -26,7 +45,32 @@
       .goog-te-banner-frame { display: none !important; }
       #goog-gt-tt, .goog-te-balloon-frame { display: none !important; }
       .goog-text-highlight { background-color: transparent !important; box-shadow: none !important; }
+      /* Hide the new floating widget (G logo) */
+      .VIpgJd-Zvi9od-aZ2wEe-wOHMyf { display: none !important; }
+      .VIpgJd-Zvi9od-aZ2wEe-OiiCO { display: none !important; }
+      #goog-gt-tt { display: none !important; }
     </style>
+    <!-- React Google Translate Crash Fix -->
+    <script>
+      if (typeof Node === 'function' && Node.prototype) {
+        const originalRemoveChild = Node.prototype.removeChild;
+        Node.prototype.removeChild = function(child) {
+          if (child.parentNode !== this) {
+            console.warn('Google Translate React Crash Prevented: Node.removeChild');
+            return child;
+          }
+          return originalRemoveChild.apply(this, arguments);
+        };
+        const originalInsertBefore = Node.prototype.insertBefore;
+        Node.prototype.insertBefore = function(newNode, referenceNode) {
+          if (referenceNode && referenceNode.parentNode !== this) {
+            console.warn('Google Translate React Crash Prevented: Node.insertBefore');
+            return newNode;
+          }
+          return originalInsertBefore.apply(this, arguments);
+        };
+      }
+    </script>
   </head>
   <body>
     <div id="google_translate_element" style="display: none;"></div>

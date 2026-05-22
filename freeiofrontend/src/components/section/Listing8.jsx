@@ -7,6 +7,7 @@ import priceStore from "@/store/priceStore";
 import ListingSidebarModal2 from "../modal/ListingSidebarModal2";
 import toggleStore from "@/store/toggleStore";
 import { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 
 const SORT_OPTIONS = [
   { label: "Latest projects", value: "best-seller" },
@@ -26,9 +27,15 @@ export default function Listing8() {
   const getEnglishLevel = listingStore((state) => state.getEnglishLevel);
   const listingToggle = toggleStore((state) => state.listingToggleHandler);
 
-  const [searchInput, setSearchInput] = useState("");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [sortBy, setSortBy] = useState("best-seller");
+  const [searchParams] = useSearchParams();
+  const initialQ = searchParams.get("q") || "";
+  const initialSort = searchParams.get("sort") || "best-seller";
+  const languageParam = searchParams.get("language") || "";
+  const isFeaturedParam = searchParams.get("featured") === "true";
+
+  const [searchInput, setSearchInput] = useState(initialQ);
+  const [searchQuery, setSearchQuery] = useState(initialQ);
+  const [sortBy, setSortBy] = useState(initialSort);
 
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -41,7 +48,7 @@ export default function Listing8() {
         const response = await browseProjects({ limit: 100, offset: 0 });
         const projectsData = response?.data?.data || response?.data || response || [];
         const rawData = Array.isArray(projectsData) ? projectsData : [];
-        
+
         // Map backend format to frontend card format
         const transformedProjects = rawData.map(project => ({
           id: project.project_id || project.id,
@@ -65,7 +72,7 @@ export default function Listing8() {
           img: "https://ui-avatars.com/api/?name=Freeio&size=60&background=1d78d3&color=fff&bold=true",
           clientName: project.client_name,
         }));
-        
+
         setProjects(transformedProjects);
       } catch (error) {
         console.error("Error fetching projects:", error);
@@ -125,11 +132,18 @@ export default function Listing8() {
     );
   };
 
-  // language filter — safe null check
+  // language filter — respects both URL param and sidebar filter
   const speakFilter = (item) => {
-    if (!getSpeak?.length) return true;
-    const lang = (item.language || "").split(" ").join("-").toLowerCase();
-    return getSpeak.includes(lang);
+    const itemLang = (item.language || "").split(" ").join("-").toLowerCase();
+    // 1. Check URL language param first
+    if (languageParam && !itemLang.includes(languageParam)) {
+      return false;
+    }
+    // 2. Check sidebar filter
+    if (getSpeak?.length > 0 && !getSpeak.includes(itemLang)) {
+      return false;
+    }
+    return true;
   };
 
   // english level filter
@@ -137,6 +151,14 @@ export default function Listing8() {
     getEnglishLevel?.length > 0
       ? getEnglishLevel.includes(item.englishLevel)
       : true;
+
+  // featured filter
+  const featuredFilter = (item) => {
+    if (!isFeaturedParam) return true;
+    // Assume we have an is_featured flag, or just return true if not implemented on backend yet
+    // For now, if the param is true, we filter for items that are marked featured or top-rated
+    return item.is_featured === true || item.level === "top-rated" || item.level === "expert";
+  };
 
   // sort
   const sortItems = (items) => {
@@ -157,7 +179,8 @@ export default function Listing8() {
     .filter(locationFilter)
     .filter(searchFilter)
     .filter(speakFilter)
-    .filter(englishLevelFilter);
+    .filter(englishLevelFilter)
+    .filter(featuredFilter);
 
   let sorted = sortItems(filtered);
 
@@ -243,9 +266,9 @@ export default function Listing8() {
                 ) : content.length > 0
                   ? content
                   : <div className="col-12 text-center py-5 text-muted">
-                      <i className="flaticon-loupe" style={{ fontSize: "40px", opacity: 0.3 }} />
-                      <p className="mt-3">No projects found matching your filters.</p>
-                    </div>
+                    <i className="flaticon-loupe" style={{ fontSize: "40px", opacity: 0.3 }} />
+                    <p className="mt-3">No projects found matching your filters.</p>
+                  </div>
                 }
               </div>
 

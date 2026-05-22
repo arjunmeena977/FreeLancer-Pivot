@@ -799,6 +799,10 @@ export class ProfileService {
   }
 
   static async createProfile(profileData) {
+    const existing = await FreelancerProfileRepo.findByFreelancer(profileData.freelancer_id);
+    if (existing && existing.profile_id) {
+      return await FreelancerProfileRepo.update(profileData.freelancer_id, profileData);
+    }
     return await FreelancerProfileRepo.create(profileData);
   }
 

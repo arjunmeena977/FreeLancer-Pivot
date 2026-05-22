@@ -6,7 +6,8 @@ export class ClientService {
         // Check if profile already exists
         const existing = await ClientProfileRepo.findByClientId(client_id);
         if (existing) {
-            throw new Error("Profile already exists for this client");
+            // Profile already pre-created during registration, just update it
+            return ClientProfileRepo.update(client_id, profileData);
         }
 
         // Create new profile

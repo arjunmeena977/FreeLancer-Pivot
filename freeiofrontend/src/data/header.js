@@ -1,4 +1,20 @@
-export const header1 = ["/", "/search", "/category-details"];
+export const header1 = [
+  "/",
+  "/search",
+  "/category-details",
+  "/project-1",
+  "/project-2",
+  "/project-3",
+  "/project-4",
+  "/project-single",
+  "/project-single-v2",
+  "/project-single-v3",
+  "/job-1",
+  "/job-2",
+  "/job-3",
+  "/job-single",
+  "/contests",
+];
 export const header2 = ["/home-2"];
 export const header3 = [
   "/register",
@@ -27,18 +43,6 @@ export const header3 = [
   "/service-single",
   "/service-single-v2",
   "/service-single-v3",
-
-  "/project-1",
-  "/project-2",
-  "/project-3",
-  "/project-4",
-  "/project-single",
-  "/project-single-v2",
-  "/project-single-v3",
-  "/job-1",
-  "/job-2",
-  "/job-3",
-  "/job-single",
   "/employee-1",
   "/employee-2",
   "/employee-single",

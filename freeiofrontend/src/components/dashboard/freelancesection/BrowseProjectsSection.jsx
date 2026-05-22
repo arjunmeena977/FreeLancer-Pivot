@@ -6,7 +6,7 @@ import Pagination1 from "@/components/section/Pagination1";
 import ListingSidebar3 from "@/components/sidebar/ListingSidebar3";
 import ListingSidebarModal3 from "@/components/modal/ListingSidebarModal3";
 import { browseProjects } from "@/services/freelancerApi";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import SortOption1 from "@/components/option/SortOption1";
 import toggleStore from "@/store/toggleStore";
 import "./BrowseProjectsSection.css";
@@ -26,6 +26,8 @@ const formatCompactNumber = (value) => {
 
 export default function BrowseProjectsSection() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const isFeatured = searchParams.get("featured") === "true";
   const listingToggle = toggleStore((state) => state.listingToggleHandler);
 
   const getCategory = listingStore((state) => state.getCategory);
@@ -162,7 +164,13 @@ export default function BrowseProjectsSection() {
       );
     });
 
-    const sorted = [...searchFiltered].sort((a, b) => {
+    const featuredFiltered = searchFiltered.filter((item) => {
+      if (!isFeatured) return true;
+      // To simulate featured, we only return items with some baseline engagement
+      return Number(item.totalBids || 0) >= 3 || Number(item.reaction_counts?.likes || 0) >= 1;
+    });
+
+    const sorted = [...featuredFiltered].sort((a, b) => {
       if (getBestSeller === "new-arrivals") {
         return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
       }
@@ -183,7 +191,7 @@ export default function BrowseProjectsSection() {
     });
 
     return sorted;
-  }, [projects, getCategory, priceRange.max, priceRange.min, getJobType, getLevel, searchTerm, getBestSeller]);
+  }, [projects, getCategory, priceRange.max, priceRange.min, getJobType, getLevel, searchTerm, getBestSeller, isFeatured]);
 
   const content = filteredAndSortedProjects.map((item) => (
     <div key={item.id} className="col-12">

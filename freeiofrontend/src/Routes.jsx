@@ -45,11 +45,13 @@ import ProjectPageSingle2 from "./pages/project/project-single-v2";
 import ProjectPageSingle22 from "./pages/project/project-single-v2/[id]";
 import ProjectPageSingle3 from "./pages/project/project-single-v3";
 import ProjectPageSingle33 from "./pages/project/project-single-v3/[id]";
+import ProjectLanguagesPage from "./pages/project/project-languages";
 import JobPage1 from "./pages/job/job-1";
 import JobPage2 from "./pages/job/job-2";
 import JobPage3 from "./pages/job/job-3";
 import JobPageSingle1 from "./pages/job/job-single";
 import JobPageSingle11 from "./pages/job/job-single/[id]";
+import ContestsListingPage from "./pages/contests";
 import DasbPageDashboard from "./pages/dashboard/dashboard";
 import FreelancerDashboard from "./pages/dashboard/freelancerdashboard";
 
@@ -282,11 +284,13 @@ export default function RoutesComponent() {
             path="project-single-v3/:id"
             element={<ProjectPageSingle33 />}
           />
+          <Route path="project-languages" element={<ProjectLanguagesPage />} />
           <Route path="job-1" element={<JobPage1 />} />
           <Route path="job-2" element={<JobPage2 />} />
           <Route path="job-3" element={<JobPage3 />} />
           <Route path="job-single" element={<JobPageSingle1 />} />
           <Route path="job-single/:id" element={<JobPageSingle11 />} />
+          <Route path="contests" element={<ContestsListingPage />} />
 
           {/* Client Routes - Protected */}
           <Route path="clientpages/clientdashboard" element={<ProtectedRoute allowedRoles={['client']}><ClientDashboard /></ProtectedRoute>} />

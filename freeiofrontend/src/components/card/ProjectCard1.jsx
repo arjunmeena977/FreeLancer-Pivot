@@ -6,7 +6,6 @@ import "./ProjectCard1.css";
 export default function ProjectCard1({ data, detailsBasePath = "/project-single" }) {
   const [isSaved, setIsSaved] = useState(Boolean(data?.saved));
   const [showMore, setShowMore] = useState(false);
-
   const toNumber = (value) => {
     const parsed = Number(value);
     return Number.isFinite(parsed) ? parsed : 0;

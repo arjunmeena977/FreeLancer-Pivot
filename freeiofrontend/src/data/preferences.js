@@ -1,7 +1,7 @@
 export const LANGUAGES = [
+  { code: "en", native: "English", english: "English" },
   { code: "ar", native: "العربية", english: "Arabic" },
   { code: "zh", native: "中文(简体)", english: "Simplified Chinese" },
-  { code: "en", native: "English", english: "English" },
   { code: "ja", native: "日本語", english: "Japanese" },
   { code: "ko", native: "한국어", english: "Korean" },
   { code: "th", native: "ไทย", english: "Thai" },

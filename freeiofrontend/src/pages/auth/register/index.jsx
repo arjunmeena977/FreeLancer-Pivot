@@ -288,29 +288,37 @@ export default function RegisterPage() {
                 <div className="mb15">
                   <label className="form-label fw500 dark-color">Account Type</label>
                   <div className="mt10">
-                    <label className="me-3 d-block mb5">
+                    <div className="d-flex align-items-center mb5">
                       <input
                         type="radio"
+                        id="type_freelancer"
                         name="user_type"
                         value="freelancer"
+                        className="form-check-input me-2"
                         checked={formData.user_type === "freelancer"}
                         onChange={handleChange}
-                      />{" "}
-                      I want to Earn Money (Freelancer)
-                    </label>
-                    <label className="d-block">
+                      />
+                      <label htmlFor="type_freelancer" className="form-label mb-0" style={{ cursor: "pointer" }}>
+                        I want to Earn Money (Freelancer)
+                      </label>
+                    </div>
+                    <div className="d-flex align-items-center mb5">
                       <input
                         type="radio"
+                        id="type_client"
                         name="user_type"
                         value="client"
+                        className="form-check-input me-2"
                         checked={formData.user_type === "client"}
                         onChange={handleChange}
-                      />{" "}
-                      I want to Hire (Client)
-                    </label>
+                      />
+                      <label htmlFor="type_client" className="form-label mb-0" style={{ cursor: "pointer" }}>
+                        I want to Hire (Client)
+                      </label>
+                    </div>
                   </div>
                   {errors.user_type && (
-                    <small className="text-danger">{errors.user_type}</small>
+                    <small className="text-danger d-block mt-1">{errors.user_type}</small>
                   )}
                 </div>
 
