@@ -39,16 +39,25 @@
     </script>
     <script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
     <style>
-      /* Hide the Google Translate UI */
+      /* Hide ALL Google Translate UI and popups completely */
       body { top: 0 !important; }
-      .skiptranslate { display: none !important; }
-      .goog-te-banner-frame { display: none !important; }
-      #goog-gt-tt, .goog-te-balloon-frame { display: none !important; }
-      .goog-text-highlight { background-color: transparent !important; box-shadow: none !important; }
-      /* Hide the new floating widget (G logo) */
-      .VIpgJd-Zvi9od-aZ2wEe-wOHMyf { display: none !important; }
-      .VIpgJd-Zvi9od-aZ2wEe-OiiCO { display: none !important; }
-      #goog-gt-tt { display: none !important; }
+      .skiptranslate, 
+      .goog-te-banner-frame, 
+      #goog-gt-tt, 
+      .goog-te-balloon-frame,
+      .VIpgJd-Zvi9od-aZ2wEe-wOHMyf,
+      .VIpgJd-Zvi9od-aZ2wEe-OiiCO,
+      .goog-te-spinner-pos,
+      .goog-te-spinner-animation { 
+        display: none !important; 
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+      }
+      .goog-text-highlight { 
+        background-color: transparent !important; 
+        box-shadow: none !important; 
+      }
     </style>
     <!-- React Google Translate Crash Fix -->
     <script>
@@ -56,7 +65,6 @@
         const originalRemoveChild = Node.prototype.removeChild;
         Node.prototype.removeChild = function(child) {
           if (child.parentNode !== this) {
-            console.warn('Google Translate React Crash Prevented: Node.removeChild');
             return child;
           }
           return originalRemoveChild.apply(this, arguments);
@@ -64,7 +72,6 @@
         const originalInsertBefore = Node.prototype.insertBefore;
         Node.prototype.insertBefore = function(newNode, referenceNode) {
           if (referenceNode && referenceNode.parentNode !== this) {
-            console.warn('Google Translate React Crash Prevented: Node.insertBefore');
             return newNode;
           }
           return originalInsertBefore.apply(this, arguments);

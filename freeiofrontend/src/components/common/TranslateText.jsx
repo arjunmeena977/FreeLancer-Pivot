@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useTranslationService } from '../context/TranslationContext';
 import { useTranslation } from 'react-i18next';
+import PropTypes from 'prop-types';
 
 /**
  * TranslateText Component - Automatically translates text using DeepL API
@@ -25,7 +26,7 @@ const TranslateText = ({
 }) => {
   const [translatedText, setTranslatedText] = useState(text || children);
   const [isLoading, setIsLoading] = useState(false);
-  const { translateText, getCachedTranslation, isTranslating } = useTranslationService();
+  const { translateText, getCachedTranslation } = useTranslationService();
   const { i18n } = useTranslation();
 
   const sourceText = text || children;
@@ -75,6 +76,16 @@ const TranslateText = ({
       {displayText}
     </Component>
   );
+};
+
+TranslateText.propTypes = {
+  text: PropTypes.string,
+  targetLang: PropTypes.string,
+  sourceLang: PropTypes.string,
+  fallback: PropTypes.string,
+  cache: PropTypes.bool,
+  component: PropTypes.oneOfType([PropTypes.string, PropTypes.elementType]),
+  children: PropTypes.node,
 };
 
 export default TranslateText;

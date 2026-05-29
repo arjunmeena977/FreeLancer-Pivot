@@ -1,5 +1,5 @@
-import React from "react";
 import { Helmet, HelmetProvider } from "react-helmet-async";
+import PropTypes from "prop-types";
 
 export default function MetaComponent({ meta }) {
   const schemaJson = meta?.schemaJson
@@ -22,3 +22,12 @@ export default function MetaComponent({ meta }) {
     </HelmetProvider>
   );
 }
+
+MetaComponent.propTypes = {
+  meta: PropTypes.shape({
+    schemaJson: PropTypes.oneOfType([PropTypes.string, PropTypes.object]),
+    title: PropTypes.string,
+    description: PropTypes.string,
+    canonical: PropTypes.string,
+  }),
+};
