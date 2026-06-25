@@ -1,11 +1,39 @@
 import { Link } from "react-router-dom";
 import { useState } from "react";
 import PropTypes from "prop-types";
+import { addBookmark, removeBookmark } from "@/services/freelancerToolsApi";
 import "./ProjectCard1.css";
 
 export default function ProjectCard1({ data, detailsBasePath = "/project-single" }) {
-  const [isSaved, setIsSaved] = useState(Boolean(data?.saved));
+  const [isSaved, setIsSaved] = useState(Boolean(data?.saved || data?.is_bookmarked));
   const [showMore, setShowMore] = useState(false);
+
+  const handleSaveToggle = async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const token = localStorage.getItem("access_token");
+    if (!token) {
+      alert("Please log in to save projects.");
+      return;
+    }
+    try {
+      if (isSaved) {
+        const res = await removeBookmark(data.id);
+        if (res.success) {
+          setIsSaved(false);
+        }
+      } else {
+        const res = await addBookmark(data.id);
+        if (res.success) {
+          setIsSaved(true);
+        }
+      }
+    } catch (err) {
+      console.error("Error saving/removing bookmark:", err);
+      alert("Something went wrong. Please try again.");
+    }
+  };
+
   const toNumber = (value) => {
     const parsed = Number(value);
     return Number.isFinite(parsed) ? parsed : 0;
@@ -104,7 +132,7 @@ export default function ProjectCard1({ data, detailsBasePath = "/project-single"
           <button
             type="button"
             className={`project-row-save ${isSaved ? "active" : ""}`}
-            onClick={() => setIsSaved((prev) => !prev)}
+            onClick={handleSaveToggle}
             aria-label="Save project"
             title={isSaved ? "Remove from saved" : "Save project"}
           >

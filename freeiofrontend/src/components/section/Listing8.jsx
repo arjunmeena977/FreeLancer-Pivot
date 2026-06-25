@@ -40,12 +40,20 @@ export default function Listing8() {
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  // Sync state with URL params
+  useEffect(() => {
+    const newQ = searchParams.get("q") || "";
+    setSearchInput(newQ);
+    setSearchQuery(newQ);
+  }, [searchParams]);
+
   useEffect(() => {
     const fetchProjects = async () => {
       try {
         setLoading(true);
-        // Fetch up to 100 projects for local filtering (simple approach for public listing)
-        const response = await browseProjects({ limit: 100, offset: 0 });
+        const params = { limit: 100, offset: 0 };
+        if (searchQuery) params.q = searchQuery;
+        const response = await browseProjects(params);
         const projectsData = response?.data?.data || response?.data || response || [];
         const rawData = Array.isArray(projectsData) ? projectsData : [];
 
@@ -81,7 +89,7 @@ export default function Listing8() {
       }
     };
     fetchProjects();
-  }, []);
+  }, [searchQuery]);
 
   const handleSearch = (e) => {
     e.preventDefault();

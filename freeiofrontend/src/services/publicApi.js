@@ -24,3 +24,29 @@ export const getPublicBlogBySlug = async (slug) => {
   const response = await axios.get(`${API_URL}/public/blogs/slug/${slug}`);
   return response.data;
 };
+
+export const browsePublicFreelancers = async (params = {}) => {
+  try {
+    const apiParams = { type: 'freelancers', ...params };
+    const response = await axios.get(`${API_URL}/search`, { params: apiParams });
+    const result = response.data;
+    if (result.success) {
+      const limit = result.pagination?.limit || 20;
+      const offset = result.pagination?.offset || 0;
+      const total = result.data.total || 0;
+      return {
+        data: result.data.freelancers || [],
+        total: total,
+        limit: limit,
+        offset: offset,
+        totalPages: Math.ceil(total / limit),
+        currentPage: Math.floor(offset / limit) + 1
+      };
+    }
+    return { data: [], total: 0 };
+  } catch (error) {
+    console.error("Public freelancers fetch error:", error);
+    return { data: [], total: 0 };
+  }
+};
+

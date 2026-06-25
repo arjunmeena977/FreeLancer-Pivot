@@ -179,22 +179,25 @@ export default function WalletSection() {
             <form onSubmit={handleAddFunds}>
               <div style={{ padding: "20px" }}>
                 <label className="form-label fw-semibold">Amount (USD)</label>
-                <div className="input-group">
-                  <span className="input-group-text">$</span>
+                <div style={{ display: "flex", alignItems: "stretch", borderRadius: "4px", overflow: "hidden", border: "1px solid #dee2e6" }}>
+                  <span style={{ display: "flex", alignItems: "center", padding: "8px 12px", background: "#f8f9fa", color: "#495057", fontWeight: "500", minWidth: "44px", justifyContent: "center", borderRight: "1px solid #dee2e6" }}>$</span>
                   <input
                     type="number"
                     min="5"
                     max="10000"
                     step="0.01"
+                    inputMode="decimal"
+                    pattern="^\d*(\.\d{0,2})?$"
                     className={`form-control${amountError ? " is-invalid" : ""}`}
+                    style={{ flex: 1, border: "none", padding: "10px 12px", fontSize: "16px" }}
                     placeholder="50.00"
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
                     autoFocus
                   />
-                  {amountError && <div className="invalid-feedback">{amountError}</div>}
                 </div>
-                <small className="text-muted">Min $5 · Max $10,000. You will be redirected to Stripe to complete payment.</small>
+                {amountError && <div style={{ color: "#dc3545", fontSize: "0.875rem", marginTop: "0.5rem" }}>{amountError}</div>}
+                <small style={{ display: "block", color: "#6c757d", marginTop: "0.5rem" }}>Min $5 · Max $10,000. You will be redirected to Stripe to complete payment.</small>
               </div>
               <div style={{ padding: "14px 20px", borderTop: "1px solid #e9ecef", display: "flex", justifyContent: "flex-end", gap: 10 }}>
                 <button type="button" className="btn btn-secondary" onClick={closeModal} disabled={funding}>Cancel</button>

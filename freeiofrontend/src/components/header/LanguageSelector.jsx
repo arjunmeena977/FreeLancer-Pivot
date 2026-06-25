@@ -66,6 +66,15 @@ export default function LanguageSelector() {
     setSelectedLanguage(langToSet);
     document.documentElement.lang = langToSet;
     i18n.changeLanguage(langToSet);
+
+    // Sync google translate widget with our default/stored state
+    const syncGoogleTranslate = () => {
+      triggerGoogleTranslate(langToSet);
+    };
+    
+    // Google translate might take a moment to inject its dropdown
+    setTimeout(syncGoogleTranslate, 1000);
+    setTimeout(syncGoogleTranslate, 3000); // fallback if it loads slower
   }, [i18n]);
 
   return (

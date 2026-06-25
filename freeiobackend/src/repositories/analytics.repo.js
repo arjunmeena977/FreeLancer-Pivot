@@ -41,7 +41,7 @@ export class AnalyticsRepo {
   static async getEarningsAnalytics(freelancer_id, period = 'monthly') {
     let dateFormat = 'YYYY-MM';
     let interval = '12 months';
-    
+
     if (period === 'weekly') {
       dateFormat = 'YYYY-WW';
       interval = '12 weeks';
@@ -140,27 +140,36 @@ export class AnalyticsRepo {
 
   // Recent activities
   static async getRecentActivities(freelancer_id, limit = 10) {
-    const result = await pool.query(
-      `
-      SELECT 'bid' as type, bid_id as id, created_at, 
-             json_build_object('project_id', project_id, 'amount', amount, 'status', status) as data
-      FROM bids WHERE freelancer_id = $1
-      UNION ALL
-      SELECT 'project' as type, project_id as id, updated_at as created_at,
-             json_build_object('title', title, 'status', status) as data
-      FROM projects WHERE freelancer_id = $1
-      UNION ALL
-      SELECT 'transaction' as type, transaction_id as id, created_at,
-             json_build_object('type', type, 'amount', amount, 'status', status) as data
-      FROM transactions t
-      JOIN wallets w ON t.wallet_id = w.wallet_id
-      WHERE w.freelancer_id = $1
-      ORDER BY created_at DESC
-      LIMIT $2
-      `,
-      [freelancer_id, limit]
-    );
-    return result.rows;
+      const result = await pool.query(
+        `
+        SELECT * FROM (
+     SELECT 'bid' as type, bid_id as id, bids.created_at as created_at,
+       json_build_object('project_id', project_id, 'amount', amount, 'status', status) as data
+     FROM bids
+     WHERE freelancer_id = $1
+
+     UNION ALL
+
+     SELECT 'project' as type, project_id as id, projects.updated_at as created_at,
+       json_build_object('title', title, 'status', status) as data
+     FROM projects
+     WHERE freelancer_id = $1
+
+     UNION ALL
+
+     SELECT 'transaction' as type, transaction_id as id, t.created_at as created_at,
+       json_build_object('type', t.type, 'amount', t.amount, 'status', t.status) as data
+     FROM transactions t
+     JOIN wallets w ON t.wallet_id = w.wallet_id
+     WHERE w.freelancer_id = $1
+        ) as activities
+        ORDER BY activities.created_at DESC
+        LIMIT $2
+        `,
+        [freelancer_id, limit]
+      );
+
+      return result.rows;
   }
 
   // Profile views over time

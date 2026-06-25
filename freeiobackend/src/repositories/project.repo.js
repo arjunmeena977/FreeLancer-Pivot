@@ -69,7 +69,7 @@ export class ProjectRepo {
     values.push(limit, offset);
 
     const result = await pool.query(dataQuery, values);
-    
+
     return {
       data: result.rows,
       total: total,
@@ -268,6 +268,10 @@ export class ProjectRepo {
       SELECT p.*, 
         a.user_name as client_name,
         a.user_email as client_email,
+        a.first_name as client_first_name,
+        a.last_name as client_last_name,
+        cp.company_logo as client_avatar,
+        cp.location as client_location,
         (
           SELECT COUNT(*) 
           FROM unnest(p.skills_required) skill 
@@ -279,17 +283,39 @@ export class ProjectRepo {
         ) as matching_skills_count
       FROM projects p
       LEFT JOIN accounts a ON p.client_id = a.user_id
+      LEFT JOIN client_profiles cp ON p.client_id = cp.client_id
       WHERE p.status = 'open'
-        AND p.skills_required && (
-          SELECT array_agg(skill_name) 
+        AND p.skills_required::text[] && (
+          SELECT array_agg(skill_name::text) 
           FROM freelancer_skills 
           WHERE freelancer_id = $1
-        )
+        )::text[]
       ORDER BY matching_skills_count DESC, p.created_at DESC
       LIMIT $2
     `;
 
-    const result = await pool.query(query, [freelancer_id, limit]);
+    let result = await pool.query(query, [freelancer_id, limit]);
+
+    if (result.rows.length === 0) {
+      const fallbackQuery = `
+        SELECT p.*, 
+          a.user_name as client_name,
+          a.user_email as client_email,
+          a.first_name as client_first_name,
+          a.last_name as client_last_name,
+          cp.company_logo as client_avatar,
+          cp.location as client_location,
+          0 as matching_skills_count
+        FROM projects p
+        LEFT JOIN accounts a ON p.client_id = a.user_id
+        LEFT JOIN client_profiles cp ON p.client_id = cp.client_id
+        WHERE p.status = 'open'
+        ORDER BY p.created_at DESC
+        LIMIT $1
+      `;
+      result = await pool.query(fallbackQuery, [limit]);
+    }
+
     return result.rows;
   }
 }

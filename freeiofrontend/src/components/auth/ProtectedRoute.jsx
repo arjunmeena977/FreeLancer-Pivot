@@ -37,7 +37,14 @@ export default function ProtectedRoute({ children, allowedRoles = [] }) {
         });
 
         if (!hasAccess) {
-            // Redirect unauthorized users to login
+            // Redirect unauthorized users to their correct dashboard instead of login
+            if (userRole === 'client') {
+                return <Navigate to="/clientpages/clientdashboard" replace />;
+            } else if (userRole === 'freelancer') {
+                return <Navigate to="/freelancerpages/freelancer-dashboard" replace />;
+            } else if (userRole === 'admin') {
+                return <Navigate to="/dashboard" replace />;
+            }
             return <Navigate to="/login" replace />;
         }
     }

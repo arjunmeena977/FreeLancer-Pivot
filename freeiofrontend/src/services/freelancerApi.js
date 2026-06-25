@@ -10,6 +10,31 @@ const getAuthToken = () => {
   return localStorage.getItem('access_token');
 };
 
+const getPublicProjectsAdapter = async (params) => {
+  try {
+    const apiParams = { type: 'project', ...params };
+    const response = await axios.get(`${API_BASE_URL}/search`, { params: apiParams });
+    const result = response.data;
+    if (result.success) {
+      const limit = result.pagination?.limit || 20;
+      const offset = result.pagination?.offset || 0;
+      const total = result.data.total || 0;
+      return {
+        data: result.data.projects || [],
+        total: total,
+        limit: limit,
+        offset: offset,
+        totalPages: Math.ceil(total / limit),
+        currentPage: Math.floor(offset / limit) + 1
+      };
+    }
+    return { data: [], total: 0 };
+  } catch (error) {
+    console.error("Public projects adapter error:", error);
+    return { data: [], total: 0 };
+  }
+};
+
 // Create axios instance with auth header
 const createAuthHeaders = () => {
   const token = getAuthToken();
@@ -144,8 +169,16 @@ export const deleteLanguage = async (id) => {
 
 // Projects APIs
 export const browseProjects = async (params = {}) => {
-  const queryString = new URLSearchParams(params).toString();
   try {
+    const token = getAuthToken();
+    if (!token) {
+      return await getPublicProjectsAdapter(params);
+    }
+    const apiParams = { ...params };
+    if (apiParams.q && !apiParams.search) {
+      apiParams.search = apiParams.q;
+    }
+    const queryString = new URLSearchParams(apiParams).toString();
     const response = await axios.get(`${FREELANCER_API_URL}/projects/browse?${queryString}`, createAuthHeaders());
     return response.data;
   } catch (error) {
@@ -153,6 +186,7 @@ export const browseProjects = async (params = {}) => {
       // Clear stale auth so UI can re-authenticate cleanly
       localStorage.removeItem('access_token');
       localStorage.removeItem('refresh_token');
+      return await getPublicProjectsAdapter(params);
     }
     throw error;
   }

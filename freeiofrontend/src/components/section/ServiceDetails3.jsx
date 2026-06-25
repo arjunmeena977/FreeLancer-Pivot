@@ -3,20 +3,20 @@ import ServiceDetailExtra1 from "../element/ServiceDetailExtra1";
 import ServiceDetailFaq1 from "../element/ServiceDetailFaq1";
 import ServiceDetailPrice1 from "../element/ServiceDetailPrice1";
 import ServiceDetailReviewInfo1 from "../element/ServiceDetailReviewInfo1";
-import ServiceDetailSlider1 from "../element/ServiceDetailSlider1";
 import { Sticky, StickyContainer } from "react-sticky";
 import useScreen from "@/hook/useScreen";
 import ServiceContactWidget1 from "../element/ServiceContactWidget1";
-import ServiceDetailSlider2 from "../element/ServiceDetailSlider2";
 
-import { useParams } from "react-router-dom";
-import { product1 } from "@/data/product";
-
-export default function ServiceDetail3() {
+export default function ServiceDetail3({ service }) {
   const isMatchedScreen = useScreen(1216);
-  const { id } = useParams();
 
-  const data = product1.find((item) => item.id == id);
+  if (!service) {
+    return (
+      <div className="container py-5 text-center">
+        <p className="text-muted">Loading gig details...</p>
+      </div>
+    );
+  }
 
   return (
     <>
@@ -26,16 +26,10 @@ export default function ServiceDetail3() {
             <div className="row wrap">
               <div className="col-lg-8">
                 <div className="column">
-                  <div className="row  px30 bdr1 pt30 pb-0 mb30 bg-white bdrs12 wow fadeInUp default-box-shadow1">
+                  <div className="row px30 bdr1 pt30 pb-0 mb30 bg-white bdrs12 wow fadeInUp default-box-shadow1">
                     <div className="col-xl-12 mb30 pb30 bdrb1">
                       <div className="position-relative">
-                        {data ? (
-                          <h2>{data.title}</h2>
-                        ) : (
-                          <h2>
-                            I will design website UI UX in adobe xd or figma
-                          </h2>
-                        )}
+                        <h2>{service.title}</h2>
                         <div className="list-meta mt30">
                           <a className="list-inline-item mb5-sm" href="#">
                             <span className="position-relative mr10">
@@ -46,19 +40,14 @@ export default function ServiceDetail3() {
                               />
                               <span className="online-badge"></span>
                             </span>
-                            <span className="fz14">Eleanor Pena</span>
+                            <span className="fz14">{service.seller_name || "Eleanor Pena"}</span>
                           </a>
                           <p className="mb-0 dark-color fz14 list-inline-item ml25 ml15-sm mb5-sm ml0-xs">
                             <i className="fas fa-star vam fz10 review-color me-2"></i>{" "}
-                            4.82 94 reviews
+                            {service.rating || "5.0"} ({service.total_reviews || 0} reviews)
                           </p>
                           <p className="mb-0 dark-color fz14 list-inline-item ml25 ml15-sm mb5-sm ml0-xs">
-                            <i className="flaticon-file-1 vam fz20 me-2"></i> 2
-                            Order in Queue
-                          </p>
-                          <p className="mb-0 dark-color fz14 list-inline-item ml25 ml15-sm mb5-sm ml0-xs">
-                            <i className="flaticon-website vam fz20 me-2"></i>{" "}
-                            902 Views
+                            <i className="flaticon-file-1 vam fz20 me-2"></i> 0 Order in Queue
                           </p>
                         </div>
                       </div>
@@ -71,7 +60,7 @@ export default function ServiceDetail3() {
                           </div>
                           <div className="details">
                             <h5 className="title">Delivery Time</h5>
-                            <p className="mb-0 text">1-3 Days</p>
+                            <p className="mb-0 text">{service.delivery_time} Days</p>
                           </div>
                         </div>
                       </div>
@@ -93,59 +82,39 @@ export default function ServiceDetail3() {
                           </div>
                           <div className="details">
                             <h5 className="title">Location</h5>
-                            <p className="mb-0 text">New York</p>
+                            <p className="mb-0 text">Remote</p>
                           </div>
                         </div>
                       </div>
                     </div>
                   </div>
 
-                  <ServiceDetailSlider2 />
+                  <div className="mb-4 rounded-4 overflow-hidden shadow-sm" style={{ maxHeight: "400px" }}>
+                    <img 
+                      src={service.image_url || "https://ui-avatars.com/api/?name=Gig&size=600&background=1d78d3&color=fff"} 
+                      alt={service.title} 
+                      className="w-100 h-100 object-fit-cover"
+                      style={{ objectFit: "cover" }}
+                    />
+                  </div>
+
                   <div className="service-about">
                     <div className="px30 bdr1 pt30 pb-0 mb30 bg-white bdrs12 wow fadeInUp default-box-shadow1">
                       <h4>About</h4>
-                      <p className="text mb30">
-                        It is a long established fact that a reader will be
-                        distracted by the readable content of a page when
-                        looking at its layout. The point of using Lorem Ipsum is
-                        that it has a more-or-less normal distribution of
-                        letters, as opposed to using 'Content here, content
-                        here', making it look like readable English.
+                      <p className="text mb30" style={{ whiteSpace: "pre-line", lineHeight: "1.7", color: "#4f5e71" }}>
+                        {service.description}
                       </p>
-                      <p className="text mb-0">Services I provide:</p>
-                      <p className="text mb-0">1) Website Design</p>
-                      <p className="text mb-0">2) Mobile App Design</p>
-                      <p className="text mb-0">3) Brochure Design</p>
-                      <p className="text mb-0">4) Business Card Design</p>
-                      <p className="text mb30">5) Flyer Design</p>
-                      <p className="text mb30">
-                        Many desktop publishing packages and web page editors
-                        now use Lorem Ipsum as their default model text, and a
-                        search for 'lorem ipsum' will uncover many web sites
-                        still in their infancy. Various versions have evolved
-                        over the years, sometimes by accident, sometimes on
-                        purpose (injected humour and the like).
-                      </p>
-                      <div className="d-flex align-items-start mb50">
+                      <div className="d-flex align-items-start mb50 gap-4 flex-wrap pb-3">
                         <div className="list1">
-                          <h6>App type</h6>
-                          <p className="text mb-0">
-                            Business, Food &amp; drink,
-                          </p>
-                          <p className="text">Graphics &amp; design</p>
+                          <h6 className="fw-bold text-muted small mb-1">CATEGORY</h6>
+                          <p className="text-dark mb-0 fw-semibold">{service.category}</p>
                         </div>
-                        <div className="list1 ml80">
-                          <h6>Design tool</h6>
-                          <p className="text mb-0">Adobe XD, Figma,</p>
-                          <p className="text">Adobe Photoshop</p>
-                        </div>
-                        <div className="list1 ml80">
-                          <h6>Device</h6>
-                          <p className="text">Mobile, Desktop</p>
+                        <div className="list1">
+                          <h6 className="fw-bold text-muted small mb-1">DELIVERY</h6>
+                          <p className="text-dark mb-0 fw-semibold">{service.delivery_time} Days</p>
                         </div>
                       </div>
                     </div>
-                    {/* <hr className="opacity-100 mb60" /> */}
                     <div className="px30 bdr1 pt30 pb-0 mb30 bg-white bdrs12 wow fadeInUp default-box-shadow1">
                       <h4>Compare Packages</h4>
                       <div className="table-style2 table-responsive bdr1 mt30 mb60">
@@ -155,42 +124,13 @@ export default function ServiceDetail3() {
                               <th className="col" scope="col" />
                               <th className="col" scope="col">
                                 <span className="h2">
-                                  $29 <small>/ monthly</small>
+                                  ${service.price} <small>/ Package</small>
                                 </span>
                                 <br />
-                                <span className="h4">Basic</span>
+                                <span className="h4">Standard Gig Plan</span>
                                 <br />
                                 <span className="text">
-                                  I will redesign your current{" "}
-                                  <br className="d-none d-lg-block" /> landing
-                                  page or create one for{" "}
-                                  <br className="d-none d-lg-block" /> you (upto
-                                  4 sections)
-                                </span>
-                              </th>
-                              <th className="col" scope="col">
-                                <span className="h2">
-                                  $49 <small>/ monthly</small>
-                                </span>
-                                <br />
-                                <span className="h4">Standard</span>
-                                <br />
-                                <span className="text">
-                                  4 High Quality Desktop{" "}
-                                  <br className="d-none d-lg-block" /> Pages.
-                                </span>
-                              </th>
-                              <th className="col" scope="col">
-                                <span className="h2">
-                                  $89 <small>/ monthly</small>
-                                </span>
-                                <br />
-                                <span className="h4">Premium</span>
-                                <br />
-                                <span className="text">
-                                  4 High Quality Desktop and{" "}
-                                  <br className="d-none d-lg-block" /> Mobile
-                                  Pages.
+                                  Full delivery of the advertised service package.
                                 </span>
                               </th>
                             </tr>
@@ -203,77 +143,27 @@ export default function ServiceDetail3() {
                                   <span className="fas fa-check" />
                                 </a>
                               </td>
-                              <td>
-                                <a className="check_circle bgc-thm">
-                                  <span className="fas fa-check" />
-                                </a>
-                              </td>
-                              <td>
-                                <a className="check_circle bgc-thm">
-                                  <span className="fas fa-check" />
-                                </a>
-                              </td>
-                            </tr>
-                            <tr>
-                              <th scope="row">Number of pages</th>
-                              <td>2</td>
-                              <td>4</td>
-                              <td>6</td>
-                            </tr>
-                            <tr className="bgc-thm3">
-                              <th scope="row">Revisions</th>
-                              <td>1</td>
-                              <td>3</td>
-                              <td>5</td>
                             </tr>
                             <tr>
                               <th scope="row">Delivery Time </th>
-                              <td>2 Days</td>
-                              <td>3 Days</td>
-                              <td>4 Days</td>
+                              <td>{service.delivery_time} Days</td>
                             </tr>
                             <tr className="bgc-thm3">
                               <th scope="row">Total</th>
-                              <td>$29</td>
-                              <td>$49</td>
-                              <td>$89</td>
-                            </tr>
-                            <tr>
-                              <th scope="row" />
-                              <td>
-                                <a className="ud-btn btn-thm">
-                                  Select
-                                  <i className="fal fa-arrow-right-long" />
-                                </a>
-                              </td>
-                              <td>
-                                <a className="ud-btn btn-thm">
-                                  Select
-                                  <i className="fal fa-arrow-right-long" />
-                                </a>
-                              </td>
-                              <td>
-                                <a className="ud-btn btn-thm">
-                                  Select
-                                  <i className="fal fa-arrow-right-long" />
-                                </a>
-                              </td>
+                              <td>${service.price}</td>
                             </tr>
                           </tbody>
                         </table>
-                      </div>{" "}
+                      </div>
                     </div>
-                    {/* <hr className="opacity-100 mb60" /> */}
                     <div className="px30 bdr1 pt30 pb-0 mb30 bg-white bdrs12 wow fadeInUp default-box-shadow1">
                       <h4>Frequently Asked Questions</h4>
-                      <ServiceDetailFaq1 />{" "}
+                      <ServiceDetailFaq1 />
                     </div>
-                    {/* <hr className="opacity-100 mb60" /> */}
                     <div className="px30 bdr1 pt30 pb-0 mb30 bg-white bdrs12 wow fadeInUp default-box-shadow1">
                       <h4>Add Extra Services</h4>
-                      <ServiceDetailExtra1 />{" "}
+                      <ServiceDetailExtra1 />
                     </div>
-                    {/* <hr className="opacity-100 mb15" /> */}
                     <div className="px30 bdr1 pt30 pb-0 mb30 bg-white bdrs12 wow fadeInUp default-box-shadow1">
                       <ServiceDetailReviewInfo1 />
                       <ServiceDetailComment1 />
@@ -288,7 +178,7 @@ export default function ServiceDetail3() {
                       {({ style }) => (
                         <div className="scrollbalance-inner" style={style}>
                           <div className="blog-sidebar ms-lg-auto">
-                            <ServiceDetailPrice1 />
+                            <ServiceDetailPrice1 service={service} />
                             <ServiceContactWidget1 />
                           </div>
                         </div>
@@ -297,7 +187,7 @@ export default function ServiceDetail3() {
                   ) : (
                     <div className="scrollbalance-inner">
                       <div className="blog-sidebar ms-lg-auto">
-                        <ServiceDetailPrice1 />
+                        <ServiceDetailPrice1 service={service} />
                         <ServiceContactWidget1 />
                       </div>
                     </div>

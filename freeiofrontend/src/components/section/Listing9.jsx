@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import { browseProjects } from "@/services/freelancerApi";
 import ListingOption4 from "../element/ListingOption4";
 import Pagination1 from "./Pagination1";
@@ -16,13 +17,16 @@ export default function Listing9() {
 
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [searchParams] = useSearchParams();
+  const searchQuery = searchParams.get("q") || "";
 
   useEffect(() => {
     const fetchProjects = async () => {
       try {
         setLoading(true);
-        // Fetch up to 100 projects for local filtering (simple approach for public listing)
-        const response = await browseProjects({ limit: 100, offset: 0 });
+        const params = { limit: 100, offset: 0 };
+        if (searchQuery) params.q = searchQuery;
+        const response = await browseProjects(params);
         const projectsData = response?.data?.data || response?.data || response || [];
         const rawData = Array.isArray(projectsData) ? projectsData : [];
         
@@ -55,7 +59,7 @@ export default function Listing9() {
       }
     };
     fetchProjects();
-  }, []);
+  }, [searchQuery]);
 
   // category filter
   const categoryFilter = (item) =>

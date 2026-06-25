@@ -11,11 +11,11 @@ function baseFrontendUrl() {
 
 export class PublicController {
   static async getFreelancerProfile(req, res) {
-    return this.getFreelancerProfileBy({ freelancerId: req.params.freelancer_id }, res);
+    return PublicController.getFreelancerProfileBy({ freelancerId: req.params.freelancer_id }, res);
   }
 
   static async getFreelancerProfileBySlug(req, res) {
-    return this.getFreelancerProfileBy({ slug: req.params.slug }, res);
+    return PublicController.getFreelancerProfileBy({ slug: req.params.slug }, res);
   }
 
   static async getFreelancerProfileBy(criteria, res) {
@@ -25,21 +25,32 @@ export class PublicController {
       const { freelancerId, slug } = criteria;
 
       // Get basic account info
-      const accountQuery = `
-        SELECT 
-          user_id,
-          user_name,
-          user_email,
-          user_type,
-          created_date
-        FROM accounts
-        WHERE user_id = (
-          SELECT fp.freelancer_id
-          FROM freelancer_profiles fp
-          WHERE ${slug ? "fp.slug = $1" : "fp.freelancer_id = $1"}
-          LIMIT 1
-        ) AND user_type = 'freelancer'
-      `;
+      const accountQuery = slug
+        ? `
+          SELECT 
+            user_id,
+            user_name,
+            user_email,
+            user_type,
+            created_date
+          FROM accounts
+          WHERE user_id = (
+            SELECT fp.freelancer_id
+            FROM freelancer_profiles fp
+            WHERE fp.slug = $1
+            LIMIT 1
+          ) AND user_type = 'freelancer'
+        `
+        : `
+          SELECT 
+            user_id,
+            user_name,
+            user_email,
+            user_type,
+            created_date
+          FROM accounts
+          WHERE user_id = $1 AND user_type = 'freelancer'
+        `;
       const accountResult = await pool.query(accountQuery, [slug || freelancerId]);
       
       if (accountResult.rows.length === 0) {
@@ -235,12 +246,12 @@ export class PublicController {
           SELECT 
             r.review_id,
             r.rating,
-            r.comment,
+            r.review_text as comment,
             r.created_at,
             a.user_name as client_name
           FROM reviews r
-          LEFT JOIN accounts a ON r.client_id = a.user_id
-          WHERE r.freelancer_id = $1
+          LEFT JOIN accounts a ON r.reviewer_id = a.user_id
+          WHERE r.reviewee_id = $1
           ORDER BY r.created_at DESC
           LIMIT 10
         `;

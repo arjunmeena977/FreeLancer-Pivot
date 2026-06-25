@@ -26,7 +26,8 @@ async function runMigrations() {
             '008_support_content_admin_tables.sql',
             '009_user_management_fields.sql',
             '010_add_transaction_id_to_subscriptions.sql',
-            '014_contests_section.sql'
+            '014_contests_section.sql',
+            '015_gigs_shop_and_tools.sql'
         ];
 
         for (const migrationFile of migrations) {

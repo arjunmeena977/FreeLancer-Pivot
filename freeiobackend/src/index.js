@@ -48,6 +48,9 @@ import translationRouter from "./routers/translation.js";
 import aiRouter from "./routers/ai.router.js";
 import paymentRouter from "./routers/payment.router.js";
 import subscriptionPaymentRouter from "./routers/subscription-payment.router.js";
+import servicesRouter from "./routers/services.router.js";
+import shopRouter from "./routers/shop.router.js";
+import toolsRouter from "./routers/tools.router.js";
 import { PublicController } from "./controllers/public.controller.js";
 import { configurePassport } from "./config/passport.js";
 import { initializeSocketIO } from "./services/socket.service.js";
@@ -65,6 +68,8 @@ const httpServer = http.createServer(app);
 // =====================
 const allowedOrigins = [
   process.env.FRONTEND_URL,
+  "http://localhost:5173",
+  "http://localhost:3000",
   "https://freelancepivot.com",
   "https://www.freelancepivot.com"
 ].filter(Boolean);
@@ -75,16 +80,17 @@ app.use(
       // Allow requests with no origin (like mobile apps or curl requests)
       if (!origin) return callback(null, true);
       
-      if (allowedOrigins.indexOf(origin) !== -1) {
+      if (allowedOrigins.includes(origin)) {
         callback(null, true);
       } else {
-        console.log("CORS blocked origin:", origin);
+        console.warn("⚠️ CORS blocked origin:", origin);
         callback(null, true); // Allow all for now during development
       }
     },
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"],
-    allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With"],
+    allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With", "stripe-signature"],
     credentials: true,
+    maxAge: 86400
   })
 );
 
@@ -129,6 +135,9 @@ app.use("/api/translate", translationRouter);
 app.use("/api/ai", aiRouter);
 app.use("/api/payments", paymentRouter);
 app.use("/api/subscriptions", subscriptionPaymentRouter);
+app.use("/api/services", servicesRouter);
+app.use("/api/shop", shopRouter);
+app.use("/api/tools", toolsRouter);
 app.get("/sitemap.xml", PublicController.getSitemapXml);
 app.get("/robots.txt", PublicController.getRobotsTxt);
 

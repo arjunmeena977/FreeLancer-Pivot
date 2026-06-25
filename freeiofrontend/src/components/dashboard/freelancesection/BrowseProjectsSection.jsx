@@ -37,7 +37,7 @@ export default function BrowseProjectsSection() {
   const getBestSeller = listingStore((state) => state.getBestSeller);
   const setBestSeller = listingStore((state) => state.setBestSeller);
   
-  const [searchTerm] = useState("");
+  const [searchTerm, setSearchTerm] = useState(searchParams.get("q") || "");
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -57,9 +57,11 @@ export default function BrowseProjectsSection() {
         setError(null);
         
         const offset = (currentPage - 1) * itemsPerPage;
+        const q = searchParams.get("q");
         const response = await browseProjects({ 
           limit: itemsPerPage, 
-          offset: offset 
+          offset: offset,
+          ...(q ? { q } : {})
         });
 
         // Handle the new pagination response format
@@ -124,7 +126,7 @@ export default function BrowseProjectsSection() {
     };
 
     fetchProjects();
-  }, [currentPage]); // Refetch when page changes
+  }, [currentPage, searchParams]); // Refetch when page or query changes
 
   // Handle page change
   const handlePageChange = (newPage) => {

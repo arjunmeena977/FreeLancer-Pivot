@@ -88,6 +88,15 @@ import SkillAssessment from "./pages/freelancerpages/skill-assessment";
 import KYC from "./pages/freelancerpages/kyc";
 import Disputes from "./pages/freelancerpages/disputes";
 
+// New Freelancer Pages
+import ListsPage from "./pages/freelancerpages/lists";
+import TasklistsPage from "./pages/freelancerpages/tasklists";
+import ServicesPage from "./pages/freelancerpages/services";
+import FeedbackPage from "./pages/freelancerpages/feedback";
+import ProjectupdatesPage from "./pages/freelancerpages/project-updates";
+import BookmarksPage from "./pages/freelancerpages/bookmarks";
+import PrototyperPage from "./pages/freelancerpages/prototyper";
+
 // Profile Submenu
 import EditProfile from "./pages/freelancerpages/profile";
 import NewProfile from "./pages/freelancerpages/profile/NewProfile";
@@ -330,10 +339,19 @@ export default function RoutesComponent() {
 
           {/* Freelancer Routes */}
           <Route path="freelancerpages/freelancer-dashboard" element={<FreelancerDashboardPage />} />
+          <Route path="freelancerpages/lists" element={<ListsPage />} />
+          <Route path="freelancerpages/tasklists" element={<TasklistsPage />} />
+          <Route path="freelancerpages/services" element={<ServicesPage />} />
+          <Route path="freelancerpages/inbox" element={<ProtectedRoute allowedRoles={['freelancer']}><UnifiedMessagesChat /></ProtectedRoute>} />
+          <Route path="freelancerpages/feedback" element={<FeedbackPage />} />
+          <Route path="freelancerpages/project-updates" element={<ProjectupdatesPage />} />
+          <Route path="freelancerpages/bookmarks" element={<BookmarksPage />} />
+          <Route path="freelancerpages/prototyper" element={<PrototyperPage />} />
           <Route path="freelancerpages/browse-projects" element={<BrowseProjects />} />
           <Route path="freelancerpages/contests" element={<FreelancerContestsPage />} />
           <Route path="freelancerpages/project-single/:id" element={<FreelancerProjectSinglePage />} />
           <Route path="freelancerpages/active-projects" element={<ActiveProjects />} />
+          <Route path="freelancerpages/my-projects" element={<ActiveProjects />} />
           <Route path="freelancerpages/messages" element={<ProtectedRoute allowedRoles={['freelancer']}><UnifiedMessagesChat /></ProtectedRoute>} />
           <Route path="freelancerpages/milestones" element={<FreelancerMilestones />} />
           <Route path="freelancerpages/withdrawals" element={<Withdrawals />} />

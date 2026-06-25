@@ -266,7 +266,7 @@ export class AdminAnalyticsRepo {
           FROM certifications c
           WHERE c.freelancer_id = a.user_id
             AND (
-              LOWER(COALESCE(c.issuing_organization, '')) LIKE '%freeio skill assessment%'
+              LOWER(COALESCE(c.issuing_organization, '')) LIKE '%CD skill assessment%'
               OR LOWER(COALESCE(c.title, '')) LIKE '%skill assessment certificate%'
             )
         ) cert_stats ON TRUE

@@ -5,7 +5,8 @@ import { Link } from "react-router-dom";
 import { useLocation } from "react-router-dom";
 
 export default function Navigation({ id, className = "" }) {
-  const { pathname } = useLocation();
+  const location = useLocation();
+  const { pathname } = location;
   const normalizedPath = pathname.replace(/\/\d+$/, "");
   const isPathActive = (path) => path === pathname || path === normalizedPath;
   const mergedClassName = [
@@ -87,7 +88,7 @@ export default function Navigation({ id, className = "" }) {
 
   return (
     <>
-      <ul id={id} className={mergedClassName}>
+      <ul key={location.key} id={id} className={mergedClassName}>
         {navigation.map((item, i) => (
           <li
             key={i}

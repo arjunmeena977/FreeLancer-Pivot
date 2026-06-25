@@ -21,6 +21,7 @@ const PRIMARY_MIGRATIONS = [
     "009_subscription_membership_plans.sql",
     "010_seo_cms_marketing_tools.sql",
     "011_assessment_badges_and_certificates.sql",
+    "015_gigs_shop_and_tools.sql",
 ];
 
 async function runAllMigrations() {

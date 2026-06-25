@@ -13,6 +13,9 @@ export function authenticateToken(req, res, next) {
       return res.status(401).json({ error: "No access: token is not valid" });
     }
     req.user = user;
+    if (req.user && req.user.id && !req.user.user_id) {
+      req.user.user_id = req.user.id;
+    }
     next();
   });
 }

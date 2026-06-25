@@ -20,15 +20,10 @@ export class SearchController {
       } = req.query;
 
       const searchTerm = q.toString().trim();
+      const hasSearch = searchTerm !== "";
       const offset_val = parseInt(offset) || 0;
       const limit_val = Math.min(parseInt(limit) || 20, 100);
-
-      if (!searchTerm) {
-        return res.status(400).json({
-          success: false,
-          message: "Search term is required",
-        });
-      }
+      const likeTerm = hasSearch ? `%${searchTerm.toLowerCase()}%` : "";
 
       const results = {
         freelancers: [],
@@ -38,11 +33,12 @@ export class SearchController {
       };
 
       const types = type === "all" ? ["freelancers", "projects", "services"] : type.split(",");
-      const likeTerm = `%${searchTerm.toLowerCase()}%`;
 
-      // Record search asynchronously (don't wait for it)
-      this.recordSearchAsync(searchTerm, type, req)
-        .catch(err => console.error("Error recording search:", err));
+      // Record search asynchronously
+      if (hasSearch) {
+        SearchController.recordSearchAsync(searchTerm, type, req)
+          .catch(err => console.error("Error recording search:", err));
+      }
 
       // --- Search Projects ---
       if (types.includes("projects")) {
@@ -55,19 +51,25 @@ export class SearchController {
                    a.user_name AS client_name
             FROM projects p
             LEFT JOIN accounts a ON p.client_id = a.user_id
-            WHERE (
-              LOWER(p.title) LIKE $1
-              OR LOWER(p.description) LIKE $1
-              OR LOWER(p.category) LIKE $1
-              OR LOWER(COALESCE(p.subcategory, '')) LIKE $1
+            WHERE 1=1
+          `;
+          const params = [];
+          let paramIdx = 1;
+
+          if (hasSearch) {
+            projectQuery += ` AND (
+              LOWER(p.title) LIKE $${paramIdx}
+              OR LOWER(p.description) LIKE $${paramIdx}
+              OR LOWER(p.category) LIKE $${paramIdx}
+              OR LOWER(COALESCE(p.subcategory, '')) LIKE $${paramIdx}
               OR EXISTS (
                 SELECT 1 FROM unnest(p.skills_required) skill
-                WHERE LOWER(skill) LIKE $1
+                WHERE LOWER(skill) LIKE $${paramIdx}
               )
-            )
-          `;
-          const params = [likeTerm];
-          let paramIdx = 2;
+            )`;
+            params.push(likeTerm);
+            paramIdx++;
+          }
 
           if (category) {
             projectQuery += ` AND LOWER(p.category) = $${paramIdx}`;
@@ -146,19 +148,25 @@ export class SearchController {
                    ) AS skills
             FROM freelancer_profiles fp
             JOIN accounts a ON fp.freelancer_id = a.user_id
-            WHERE (
-              LOWER(fp.title) LIKE $1
-              OR LOWER(fp.bio) LIKE $1
-              OR LOWER(a.user_name) LIKE $1
+            WHERE 1=1
+          `;
+          const params = [];
+          let paramIdx = 1;
+
+          if (hasSearch) {
+            freelancerQuery += ` AND (
+              LOWER(fp.title) LIKE $${paramIdx}
+              OR LOWER(fp.bio) LIKE $${paramIdx}
+              OR LOWER(a.user_name) LIKE $${paramIdx}
               OR EXISTS (
                 SELECT 1 FROM freelancer_skills fs
                 WHERE fs.freelancer_id = fp.freelancer_id
-                AND LOWER(fs.skill_name) LIKE $1
+                AND LOWER(fs.skill_name) LIKE $${paramIdx}
               )
-            )
-          `;
-          const params = [likeTerm];
-          let paramIdx = 2;
+            )`;
+            params.push(likeTerm);
+            paramIdx++;
+          }
 
           if (location) {
             freelancerQuery += ` AND LOWER(fp.location) LIKE $${paramIdx}`;
@@ -217,6 +225,89 @@ export class SearchController {
           }));
         } catch (err) {
           console.error("Freelancer search error:", err);
+        }
+      }
+
+      // --- Search Services ---
+      if (types.includes("services")) {
+        try {
+          let serviceQuery = `
+            SELECT s.service_id, s.title, s.description, s.price, s.delivery_time,
+                   s.category, s.skills, s.rating, s.total_reviews, s.image_url,
+                   s.status, s.created_at,
+                   a.user_name AS seller_name
+            FROM services s
+            LEFT JOIN accounts a ON s.seller_id = a.user_id
+            WHERE s.status = 'active'
+          `;
+          const params = [];
+          let paramIdx = 1;
+
+          if (hasSearch) {
+            serviceQuery += ` AND (
+              LOWER(s.title) LIKE $${paramIdx}
+              OR LOWER(s.description) LIKE $${paramIdx}
+              OR LOWER(s.category) LIKE $${paramIdx}
+            )`;
+            params.push(likeTerm);
+            paramIdx++;
+          }
+
+          if (category) {
+            serviceQuery += ` AND LOWER(s.category) = $${paramIdx}`;
+            params.push(category.toLowerCase());
+            paramIdx++;
+          }
+          if (parseInt(minPrice) > 0) {
+            serviceQuery += ` AND s.price >= $${paramIdx}`;
+            params.push(parseInt(minPrice));
+            paramIdx++;
+          }
+          if (parseInt(maxPrice) < 999999) {
+            serviceQuery += ` AND s.price <= $${paramIdx}`;
+            params.push(parseInt(maxPrice));
+            paramIdx++;
+          }
+
+          // Sorting
+          switch (sort) {
+            case "newest":
+              serviceQuery += ` ORDER BY s.created_at DESC`;
+              break;
+            case "price-low":
+              serviceQuery += ` ORDER BY s.price ASC`;
+              break;
+            case "price-high":
+              serviceQuery += ` ORDER BY s.price DESC`;
+              break;
+            case "popular":
+              serviceQuery += ` ORDER BY s.total_reviews DESC NULLS LAST`;
+              break;
+            default:
+              serviceQuery += ` ORDER BY s.rating DESC NULLS LAST, s.total_reviews DESC NULLS LAST`;
+          }
+
+          serviceQuery += ` LIMIT $${paramIdx} OFFSET $${paramIdx + 1}`;
+          params.push(limit_val, offset_val);
+
+          const serviceResult = await pool.query(serviceQuery, params);
+          results.services = serviceResult.rows.map(row => ({
+            id: row.service_id,
+            title: row.title,
+            description: row.description,
+            price: Number(row.price),
+            deliveryTime: row.delivery_time,
+            category: row.category,
+            skills: row.skills || [],
+            rating: parseFloat(row.rating) || 0,
+            ratingsCount: row.total_reviews || 0,
+            imageUrl: row.image_url,
+            status: row.status,
+            sellerName: row.seller_name,
+            createdAt: row.created_at,
+          }));
+        } catch (err) {
+          console.error("Service search error:", err);
         }
       }
 
