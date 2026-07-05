@@ -521,6 +521,12 @@ export default function ClientMessagesSection({ initialConversationId = null }) 
               </div>
 
               <div className="card-footer bg-white border-top p-3">
+                {error && (
+                  <div className="alert alert-danger p-2 small mb-2 d-flex justify-content-between align-items-center">
+                    <span>{error}</span>
+                    <button onClick={() => setError(null)} className="btn-close" style={{ fontSize: "10px" }} aria-label="Close"></button>
+                  </div>
+                )}
                 <form onSubmit={handleSendMessage} className="d-flex gap-2">
                   <input
                     type="text"

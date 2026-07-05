@@ -86,31 +86,48 @@ export class MessageValidator {
     }
 
     const violations = [];
-    const messageLower = message.toLowerCase();
+    
+    // Normalize message to bypass common obfuscation attempts:
+    // 1. Remove spaces, dashes, dots between digits (e.g., "9 8 7 6 5 - 4 3 2 1" -> "987654321")
+    const normalizedDigits = message.replace(/(?<=\d)[\s.-]+(?=\d)/g, '');
+    
+    // 2. Convert standard "at" / "dot" bypass patterns to standard email format (e.g. "test at gmail dot com" -> "test@gmail.com")
+    const normalizedEmail = message
+      .replace(/\s+at\s+/gi, '@')
+      .replace(/\s+dot\s+/gi, '.')
+      .replace(/\s*@\s*/g, '@')
+      .replace(/\s*\.\s*/g, '.');
 
-    // Check for sensitive keywords
+    const messageLower = message.toLowerCase();
+    const normalizedDigitsLower = normalizedDigits.toLowerCase();
+    const normalizedEmailLower = normalizedEmail.toLowerCase();
+
+    // Check for sensitive keywords in original and normalized texts
     for (const keyword of this.sensitiveKeywords) {
-      if (messageLower.includes(keyword.toLowerCase())) {
+      const kw = keyword.toLowerCase();
+      if (messageLower.includes(kw) || 
+          normalizedDigitsLower.includes(kw) || 
+          normalizedEmailLower.includes(kw)) {
         violations.push(`Contains prohibited keyword: "${keyword}"`);
       }
     }
 
-    // Check for patterns
+    // Check for patterns on appropriate normalized texts
     const patternChecks = [
-      { name: 'phone number', pattern: this.patterns.phoneNumber },
-      { name: 'email address', pattern: this.patterns.email },
-      { name: 'bank account number', pattern: this.patterns.bankAccount },
-      { name: 'card number', pattern: this.patterns.cardNumber },
-      { name: 'IBAN', pattern: this.patterns.iban },
-      { name: 'SWIFT code', pattern: this.patterns.swift },
-      { name: 'SSN', pattern: this.patterns.ssn },
-      { name: 'national ID', pattern: this.patterns.nationalId },
-      { name: 'passport number', pattern: this.patterns.passport },
-      { name: 'suspicious URL', pattern: this.patterns.suspiciousUrl }
+      { name: 'phone number', pattern: this.patterns.phoneNumber, text: normalizedDigits },
+      { name: 'email address', pattern: this.patterns.email, text: normalizedEmail },
+      { name: 'bank account number', pattern: this.patterns.bankAccount, text: normalizedDigits },
+      { name: 'card number', pattern: this.patterns.cardNumber, text: normalizedDigits },
+      { name: 'IBAN', pattern: this.patterns.iban, text: message },
+      { name: 'SWIFT code', pattern: this.patterns.swift, text: message },
+      { name: 'SSN', pattern: this.patterns.ssn, text: normalizedDigits },
+      { name: 'national ID', pattern: this.patterns.nationalId, text: message },
+      { name: 'passport number', pattern: this.patterns.passport, text: message },
+      { name: 'suspicious URL', pattern: this.patterns.suspiciousUrl, text: message }
     ];
 
     for (const check of patternChecks) {
-      const matches = message.match(check.pattern);
+      const matches = check.text.match(check.pattern);
       if (matches && matches.length > 0) {
         // Additional validation to reduce false positives
         if (this.isLikelyViolation(matches[0], check.name)) {
@@ -160,7 +177,7 @@ export class MessageValidator {
       return '';
     }
 
-    return `Your message cannot be sent because it contains sensitive information that violates our privacy and security policy. Please remove any personal details such as phone numbers, email addresses, bank account information, or other identifying information. Use the platform's built-in messaging system for all communications.`;
+    return `Warning: Sharing contact details (email, phone number) or payment info is prohibited due to privacy policy.`;
   }
 
   /**

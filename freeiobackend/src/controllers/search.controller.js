@@ -51,7 +51,7 @@ export class SearchController {
                    a.user_name AS client_name
             FROM projects p
             LEFT JOIN accounts a ON p.client_id = a.user_id
-            WHERE 1=1
+            WHERE p.status = 'open' AND p.freelancer_id IS NULL
           `;
           const params = [];
           let paramIdx = 1;

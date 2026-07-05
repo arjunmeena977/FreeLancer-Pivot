@@ -483,6 +483,12 @@ export default function FreelancerMessagesSection({ initialConversationId = null
                       </div>
                     </div>
                   )}
+                {error && (
+                  <div className="alert alert-danger p-2 small mb-2 d-flex justify-content-between align-items-center">
+                    <span>{error}</span>
+                    <button onClick={() => setError(null)} className="btn-close" style={{ fontSize: "10px" }} aria-label="Close"></button>
+                  </div>
+                )}
                 <form onSubmit={handleSendMessage}>
                   <div className="input-group">
                     <textarea

@@ -6,6 +6,7 @@ const router = express.Router();
 
 // Public route - get available plans
 router.get('/plans', SubscriptionPaymentController.getSubscriptionPlans);
+router.get('/active-sale', SubscriptionPaymentController.getActiveSale);
 
 // Protected routes (require authentication)
 router.use(authenticateToken);

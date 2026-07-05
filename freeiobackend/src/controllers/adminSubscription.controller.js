@@ -1,4 +1,5 @@
 import { SubscriptionPlanRepo } from "../repositories/subscription-plans.repo.js";
+import { SubscriptionSalesRepo } from "../repositories/subscription-sales.repo.js";
 
 export class AdminSubscriptionController {
   static async getAllPlans(req, res) {
@@ -92,6 +93,80 @@ export class AdminSubscriptionController {
       const updated = await SubscriptionPlanRepo.update(req.params.id, { is_active: !plan.is_active });
       return res.status(200).json({ success: true, data: updated });
     } catch (error) {
+      return res.status(500).json({ success: false, error: error.message });
+    }
+  }
+
+  static async getSalesOffers(req, res) {
+    try {
+      const offers = await SubscriptionSalesRepo.findAll();
+      return res.status(200).json({ success: true, data: offers });
+    } catch (error) {
+      console.error("[AdminSubscriptionController.getSalesOffers]:", error);
+      return res.status(500).json({ success: false, error: error.message });
+    }
+  }
+
+  static async createSalesOffer(req, res) {
+    try {
+      const { sale_name, discount_percent, condition_type, start_date, end_date, subscriber_limit, is_active } = req.body;
+      if (!sale_name || discount_percent == null || !condition_type) {
+        return res.status(400).json({ success: false, error: "Required fields: sale_name, discount_percent, condition_type" });
+      }
+      const offer = await SubscriptionSalesRepo.create({
+        sale_name,
+        discount_percent: parseFloat(discount_percent),
+        condition_type,
+        start_date: start_date || null,
+        end_date: end_date || null,
+        subscriber_limit: subscriber_limit ? parseInt(subscriber_limit, 10) : null,
+        is_active: is_active !== false
+      });
+      return res.status(201).json({ success: true, data: offer });
+    } catch (error) {
+      console.error("[AdminSubscriptionController.createSalesOffer]:", error);
+      return res.status(500).json({ success: false, error: error.message });
+    }
+  }
+
+  static async updateSalesOffer(req, res) {
+    try {
+      const offer = await SubscriptionSalesRepo.findById(req.params.id);
+      if (!offer) {
+        return res.status(404).json({ success: false, error: "Sales offer not found" });
+      }
+      const updated = await SubscriptionSalesRepo.update(req.params.id, req.body);
+      return res.status(200).json({ success: true, data: updated });
+    } catch (error) {
+      console.error("[AdminSubscriptionController.updateSalesOffer]:", error);
+      return res.status(500).json({ success: false, error: error.message });
+    }
+  }
+
+  static async deleteSalesOffer(req, res) {
+    try {
+      const offer = await SubscriptionSalesRepo.findById(req.params.id);
+      if (!offer) {
+        return res.status(404).json({ success: false, error: "Sales offer not found" });
+      }
+      await SubscriptionSalesRepo.delete(req.params.id);
+      return res.status(200).json({ success: true, message: "Sales offer deleted successfully" });
+    } catch (error) {
+      console.error("[AdminSubscriptionController.deleteSalesOffer]:", error);
+      return res.status(500).json({ success: false, error: error.message });
+    }
+  }
+
+  static async toggleSalesOffer(req, res) {
+    try {
+      const offer = await SubscriptionSalesRepo.findById(req.params.id);
+      if (!offer) {
+        return res.status(404).json({ success: false, error: "Sales offer not found" });
+      }
+      const updated = await SubscriptionSalesRepo.update(req.params.id, { is_active: !offer.is_active });
+      return res.status(200).json({ success: true, data: updated });
+    } catch (error) {
+      console.error("[AdminSubscriptionController.toggleSalesOffer]:", error);
       return res.status(500).json({ success: false, error: error.message });
     }
   }

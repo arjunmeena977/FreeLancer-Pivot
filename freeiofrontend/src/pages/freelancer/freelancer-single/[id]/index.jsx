@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+import { useParams, useNavigate } from "react-router-dom";
 import Breadcumb10 from "@/components/breadcumb/Breadcumb10";
 import Breadcumb17 from "@/components/breadcumb/Breadcumb17";
 
@@ -11,6 +13,16 @@ const metadata = {
 };
 
 export default function FreelancerPageSingle11() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const user = JSON.parse(localStorage.getItem("user") || "{}");
+    if (user?.user_type === "client") {
+      navigate(`/freelancers/${id}`, { replace: true });
+    }
+  }, [id, navigate]);
+
   return (
     <>
       <MetaComponent meta={metadata} />

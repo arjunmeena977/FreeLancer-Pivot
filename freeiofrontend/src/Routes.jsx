@@ -66,6 +66,8 @@ import ClientContestsPage from "./pages/clientpages/contests";
 import MessageChat from "./pages/clientpages/messages-chat";
 import ClientMessages from "./pages/clientpages/messages";
 import UnifiedMessagesChat from "./pages/common/messages-chat";
+import NotificationsPage from "./pages/common/notifications";
+import FavoritesPage from "./pages/common/favorites";
 import Invoices from "./pages/clientpages/invoices";
 import Milestones from "./pages/clientpages/milestones";
 import Wallets from "./pages/clientpages/wallets";
@@ -313,6 +315,8 @@ export default function RoutesComponent() {
           
           {/* Unified Messages Chat - Works for both Client and Freelancer */}
           <Route path="messages-chat" element={<ProtectedRoute allowedRoles={['client', 'freelancer']}><UnifiedMessagesChat /></ProtectedRoute>} />
+          <Route path="notifications" element={<ProtectedRoute allowedRoles={['client', 'freelancer']}><NotificationsPage /></ProtectedRoute>} />
+          <Route path="favorites" element={<ProtectedRoute allowedRoles={['client', 'freelancer']}><FavoritesPage /></ProtectedRoute>} />
           
           <Route path="clientpages/invoices" element={<ProtectedRoute allowedRoles={['client']}><Invoices /></ProtectedRoute>} />
           <Route path="clientpages/milestones" element={<ProtectedRoute allowedRoles={['client']}><Milestones /></ProtectedRoute>} />
@@ -359,6 +363,7 @@ export default function RoutesComponent() {
           <Route path="freelancerpages/skill-assessment" element={<SkillAssessment />} />
           <Route path="freelancerpages/kyc" element={<KYC />} />
           <Route path="freelancerpages/disputes" element={<Disputes />} />
+          <Route path="freelancerpages/payment-sharing" element={<PaymentVerificationPage />} />
 
           {/* Profile Submenu Routes */}
           <Route path="freelancerpages/profile" element={<EditProfile />} />
@@ -533,7 +538,9 @@ export default function RoutesComponent() {
           <Route path="add-references" element={<AddReferencesPage />} />
           <Route path="client-onboarding" element={<ClientOnboardingPage />} />
           <Route path="terms" element={<TermsPage />} />
+          <Route path="terms-conditions" element={<TermsPage />} />
           <Route path="privacy-policy" element={<PrivacyPolicyPage />} />
+          <Route path="about-us" element={<AboutPage1 />} />
           <Route path="help-support" element={<HelpSupportPage />} />
           <Route path="trust-safety" element={<TrustSafety />} />
           <Route path="careers" element={<CarrerPage />} />

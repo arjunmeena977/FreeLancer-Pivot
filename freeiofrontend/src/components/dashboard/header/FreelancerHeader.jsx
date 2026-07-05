@@ -39,6 +39,7 @@ export default function FreelancerHeader() {
     { label: "Project Updates", path: "/freelancerpages/project-updates" },
     { label: "Bookmarks", path: "/freelancerpages/bookmarks" },
     { label: "Prototyper", path: "/freelancerpages/prototyper", badge: "NEW" },
+    { label: "Subscriptions", path: "/freelancerpages/subscriptions" },
   ];
 
   const profilePic = user?.profile_picture
@@ -64,9 +65,6 @@ export default function FreelancerHeader() {
             </Link>
             <Link to="/freelancerpages/my-projects">
               <i className="flaticon-briefcase" /> Manage
-            </Link>
-            <Link to="/freelancerpages/groups">
-              <i className="flaticon-user" /> Groups
             </Link>
           </div>
         </div>
@@ -127,6 +125,7 @@ export default function FreelancerHeader() {
                 <li><Link to="/freelancerpages/analytics"><i className="flaticon-bar-chart" /> Account analytics</Link></li>
                 <li><Link to="/freelancerpages/my-bids"><i className="flaticon-security" /> Bid Insights</Link></li>
                 <li><Link to="/freelancerpages/support"><i className="flaticon-headset" /> Support</Link></li>
+                <li><Link to="/freelancerpages/subscriptions"><i className="flaticon-content" /> Subscriptions</Link></li>
                 <li><Link to="/freelancerpages/settings/account"><i className="flaticon-settings" /> Settings</Link></li>
                 <li><a href="#" onClick={(e) => { e.preventDefault(); logout(); }}><i className="flaticon-logout" /> Logout</a></li>
               </ul>
@@ -143,9 +142,6 @@ export default function FreelancerHeader() {
           </Link>
           <Link to="/freelancerpages/my-projects" className="d-block text-white text-decoration-none py-2 border-bottom border-secondary">
             <i className="flaticon-briefcase me-2" /> Manage
-          </Link>
-          <Link to="/freelancerpages/groups" className="d-block text-white text-decoration-none py-2 border-bottom border-secondary">
-            <i className="flaticon-user me-2" /> Groups
           </Link>
           <Link to="/clientpages/post-a-project" className="d-block text-white text-decoration-none py-2">
             <i className="flaticon-plus me-2" /> Post a Project

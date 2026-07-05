@@ -4,6 +4,7 @@ import {
   getSubscriptionPlans,
   purchaseSubscription,
   cancelSubscription,
+  getActiveSubscriptionSale,
 } from '@/services/freelancerApi';
 
 // Plan badge colours consistent with brand palette
@@ -144,6 +145,7 @@ function BidStatsWidget({ currentSub }) {
 export default function SubscriptionsSection() {
   const [currentSub, setCurrentSub]     = useState(null);
   const [plans, setPlans]               = useState([]);
+  const [activeSale, setActiveSale]     = useState(null);
   const [isLoading, setIsLoading]       = useState(true);
   const [actionPlan, setActionPlan]     = useState(null); // plan_type being upgraded to
   const [cancelling, setCancelling]     = useState(false);
@@ -154,12 +156,14 @@ export default function SubscriptionsSection() {
   const load = async () => {
     setIsLoading(true);
     try {
-      const [sub, allPlans] = await Promise.all([
+      const [sub, allPlans, saleRes] = await Promise.all([
         getCurrentSubscription(),
         getSubscriptionPlans(),
+        getActiveSubscriptionSale().catch(() => null),
       ]);
       setCurrentSub(sub && sub.subscription_id ? sub : null);
       setPlans(Array.isArray(allPlans) ? allPlans : []);
+      setActiveSale(saleRes?.success ? saleRes.data?.sale : null);
     } catch (err) {
       console.error('Failed to load subscription data:', err);
       showToast('error', 'Failed to load subscription data.');
@@ -281,6 +285,32 @@ export default function SubscriptionsSection() {
         </div>
       </div>
 
+      {activeSale && (
+        <div className="row mb-4">
+          <div className="col-lg-12">
+            <div 
+              className="alert alert-warning border-0 shadow-sm rounded-4 p-4 d-flex align-items-center justify-content-between flex-wrap gap-3"
+              style={{ background: 'linear-gradient(135deg, #fff9e6 0%, #fff3cd 100%)', borderLeft: '5px solid #ffc107', borderRadius: '12px' }}
+            >
+              <div>
+                <h5 className="alert-heading fw-bold mb-1" style={{ color: '#856404' }}>
+                  🎉 {activeSale.sale_name} is LIVE!
+                </h5>
+                <p className="mb-0 text-dark" style={{ fontSize: '0.92rem' }}>
+                  Enjoy a massive <strong>{parseFloat(activeSale.discount_percent)}% discount</strong> on all premium subscription plans.
+                  {activeSale.condition_type === 'subscriber_count' && activeSale.subscriber_limit && (
+                    <span> Only for the first <strong>{activeSale.subscriber_limit.toLocaleString()}</strong> subscribers!</span>
+                  )}
+                  {activeSale.condition_type === 'date' && activeSale.end_date && (
+                    <span> Offer ends on <strong>{new Date(activeSale.end_date).toLocaleDateString()}</strong>.</span>
+                  )}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Current plan summary */}
       {currentSub ? (
         <div className="row mb-4">
@@ -353,7 +383,14 @@ export default function SubscriptionsSection() {
           const colors  = PLAN_COLORS[plan.plan_type] || PLAN_COLORS.free;
           const current = isCurrent(plan);
           const loading = actionPlan === plan.plan_type;
-          const planPrice = getPlanPrice(plan);
+          const originalPrice = getPlanPrice(plan);
+          let planPrice = originalPrice;
+          let isDiscounted = false;
+          if (activeSale && originalPrice > 0) {
+            const discountFactor = (100 - parseFloat(activeSale.discount_percent)) / 100;
+            planPrice = Math.round(originalPrice * discountFactor * 100) / 100;
+            isDiscounted = true;
+          }
           const monthlyBids = getPlanBids(plan);
           return (
             <div className="col-sm-6 col-xl-4" key={plan.plan_type}>
@@ -392,9 +429,20 @@ export default function SubscriptionsSection() {
                   </div>
 
                   <div className="mb-3">
-                    <span style={{ fontSize: '2rem', fontWeight: 700, color: colors.badge }}>
-                      {planPrice === 0 ? 'Free' : `$${planPrice}`}
-                    </span>
+                    {isDiscounted ? (
+                      <>
+                        <span style={{ textDecoration: 'line-through', color: '#6c757d', fontSize: '1.2rem', marginRight: '8px' }}>
+                          ${originalPrice}
+                        </span>
+                        <span style={{ fontSize: '2rem', fontWeight: 700, color: colors.badge }}>
+                          ${planPrice}
+                        </span>
+                      </>
+                    ) : (
+                      <span style={{ fontSize: '2rem', fontWeight: 700, color: colors.badge }}>
+                        {planPrice === 0 ? 'Free' : `$${planPrice}`}
+                      </span>
+                    )}
                     {planPrice > 0 && <span className="text-muted" style={{ fontSize: '0.85rem' }}> / month</span>}
                   </div>
 
@@ -426,7 +474,13 @@ export default function SubscriptionsSection() {
                     {loading ? (
                       <span className="spinner-border spinner-border-sm me-1" role="status" />
                     ) : null}
-                    {current ? 'Current Plan' : planPrice === 0 ? 'Downgrade to Free' : `Select ${plan.plan_name}`}
+                    {current 
+                      ? 'Current Plan' 
+                      : planPrice === 0 
+                        ? 'Downgrade to Free' 
+                        : activeSale 
+                          ? `Subscribe (${activeSale.sale_name} ${parseFloat(activeSale.discount_percent)}% Off!)` 
+                          : `Select ${plan.plan_name}`}
                   </button>
                 </div>
               </div>

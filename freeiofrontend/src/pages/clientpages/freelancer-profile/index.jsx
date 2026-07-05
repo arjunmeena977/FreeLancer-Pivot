@@ -4,18 +4,235 @@ import ClientDashboardLayout from "@/components/dashboard/ClientDashboardLayout"
 import MobileNavigation2 from "@/components/header/MobileNavigation2";
 import MetaComponent from "@/components/common/MetaComponent";
 import { getPublicFreelancerProfile } from "@/services/publicApi";
+import { API } from "@/Common/ServerAPI";
 
 const metadata = {
   title: "Freelancer Profile - Freeio",
 };
 
+const categories = [
+  "Web Development", "Mobile Development", "Design & Creative", "Writing & Translation",
+  "Marketing & Sales", "Admin & Customer Support", "IT & Networking", "Data Science & Analytics",
+  "Engineering & Architecture", "Legal", "Finance & Accounting"
+];
+
+const subcategoriesMap = {
+  "Web Development": [
+    "Frontend Development",
+    "Backend Development",
+    "Full Stack Development",
+    "WordPress/CMS Development",
+    "E-commerce Development",
+    "Web Application",
+    "Other Web Development"
+  ],
+  "Mobile Development": [
+    "iOS App Development",
+    "Android App Development",
+    "Cross-Platform Apps (React Native/Flutter)",
+    "Mobile App UI/UX Design",
+    "Other Mobile Development"
+  ],
+  "Design & Creative": [
+    "UI/UX Design",
+    "Graphic Design",
+    "Logo & Brand Identity",
+    "Illustration & Vector Art",
+    "Video Editing & Animation",
+    "3D Modeling & Rendering",
+    "Other Design & Creative"
+  ],
+  "Writing & Translation": [
+    "Content Writing & Blogging",
+    "Copywriting",
+    "Creative Writing",
+    "Technical Writing",
+    "Translation & Localization",
+    "Proofreading & Editing",
+    "Other Writing & Translation"
+  ],
+  "Marketing & Sales": [
+    "Search Engine Optimization (SEO)",
+    "Social Media Marketing (SMM)",
+    "Search Engine Marketing (SEM/PPC)",
+    "Email Marketing",
+    "Content Marketing",
+    "Lead Generation & Sales",
+    "Other Marketing & Sales"
+  ],
+  "Admin & Customer Support": [
+    "Virtual Assistant",
+    "Data Entry",
+    "Customer Support (Chat/Email/Phone)",
+    "Technical Support",
+    "Project Management",
+    "Other Admin Support"
+  ],
+  "IT & Networking": [
+    "Cloud Computing (AWS/GCP/Azure)",
+    "System Administration",
+    "Network Security & Cyber Security",
+    "DevOps Engineering",
+    "Database Administration",
+    "Other IT & Networking"
+  ],
+  "Data Science & Analytics": [
+    "Data Analysis & Visualization",
+    "Machine Learning & AI",
+    "Data Engineering",
+    "Business Intelligence",
+    "Quantitative Analysis",
+    "Other Data Science"
+  ],
+  "Engineering & Architecture": [
+    "CAD Design & Drafting",
+    "3D Modeling & CAD",
+    "Civil & Structural Engineering",
+    "Mechanical Engineering",
+    "Electrical Engineering",
+    "Other Engineering"
+  ],
+  "Legal": [
+    "Contract Law & Drafting",
+    "Intellectual Property (IP)",
+    "Corporate & Business Law",
+    "Legal Research & Writing",
+    "Other Legal Services"
+  ],
+  "Finance & Accounting": [
+    "Bookkeeping",
+    "Tax Preparation & Planning",
+    "Financial Analysis & Modeling",
+    "Accounting & Auditing",
+    "Personal Finance & Wealth Management",
+    "Other Finance & Accounting"
+  ]
+};
+
+const projectDurations = [
+  "Less than 1 week", "1-2 weeks", "2-4 weeks", "1-3 months", "3-6 months", "More than 6 months"
+];
+
+
 export default function FreelancerProfile() {
-  const { freelancer_id } = useParams();
+  const params = useParams();
+  const freelancer_id = params.freelancer_id || params.id;
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState("about");
   const [profileData, setProfileData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  const [showHireModal, setShowHireModal] = useState(false);
+  const [hireProject, setHireProject] = useState({
+    title: "",
+    description: "",
+    category: "",
+    subcategory: "",
+    skills: "",
+    budgetType: "fixed",
+    fixedBudget: "",
+    minHourlyRate: "",
+    maxHourlyRate: "",
+    duration: "1-2 weeks",
+    deadline: ""
+  });
+  const [hireLoading, setHireLoading] = useState(false);
+  const [hireError, setHireError] = useState(null);
+  const [hireSuccess, setHireSuccess] = useState(false);
+
+  const handleHireChange = (e) => {
+    const { name, value } = e.target;
+    if (name === 'category') {
+      setHireProject({
+        ...hireProject,
+        category: value,
+        subcategory: ""
+      });
+    } else {
+      setHireProject({
+        ...hireProject,
+        [name]: value
+      });
+    }
+  };
+
+  const handleHireSubmit = async (e) => {
+    e.preventDefault();
+    if (!hireProject.title.trim() || !hireProject.description.trim() || !hireProject.category) {
+      setHireError("Please fill out all required fields.");
+      return;
+    }
+
+    setHireLoading(true);
+    setHireError(null);
+    setHireSuccess(false);
+
+    try {
+      const accessToken = localStorage.getItem("access_token");
+      if (!accessToken) {
+        setHireError("You must be logged in to hire freelancers.");
+        setHireLoading(false);
+        return;
+      }
+
+      const skillsArray = hireProject.skills
+        ? hireProject.skills.split(",").map(s => s.trim()).filter(Boolean)
+        : [];
+
+      const payload = {
+        title: hireProject.title,
+        description: hireProject.description,
+        category: hireProject.category,
+        subcategory: hireProject.subcategory || null,
+        skills: skillsArray,
+        budgetType: hireProject.budgetType,
+        fixedBudget: hireProject.budgetType === 'fixed' ? parseFloat(hireProject.fixedBudget) : null,
+        minHourlyRate: hireProject.budgetType === 'hourly' ? parseFloat(hireProject.minHourlyRate) : null,
+        maxHourlyRate: hireProject.budgetType === 'hourly' ? parseFloat(hireProject.maxHourlyRate) : null,
+        duration: hireProject.duration,
+        deadline: hireProject.deadline || null,
+        freelancerId: freelancer_id
+      };
+
+      const response = await fetch(`${API.BaseUrl}/client/projects`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${accessToken}`
+        },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || data.message || "Failed to create direct hire project");
+      }
+
+      setHireSuccess(true);
+      setHireProject({
+        title: "",
+        description: "",
+        category: "",
+        subcategory: "",
+        skills: "",
+        budgetType: "fixed",
+        fixedBudget: "",
+        minHourlyRate: "",
+        maxHourlyRate: "",
+        duration: "1-2 weeks",
+        deadline: ""
+      });
+      setTimeout(() => {
+        setShowHireModal(false);
+        setHireSuccess(false);
+      }, 2000);
+    } catch (err) {
+      setHireError(err.message || "Failed to send hire offer");
+    } finally {
+      setHireLoading(false);
+    }
+  };
 
   // Fetch freelancer profile data
   useEffect(() => {
@@ -154,11 +371,27 @@ export default function FreelancerProfile() {
                         </div>
                       </div>
 
-                      {/* Right: Contact Button */}
-                      <button className="ud-btn btn-thm px-4" style={{ fontSize: "16px", fontWeight: "500" }}>
-                        Contact
-                        <i className="fal fa-arrow-right-long ms-2"></i>
-                      </button>
+                      {/* Right: Contact & Hire Buttons */}
+                      <div className="d-flex gap-2">
+                        <button className="ud-btn btn-thm px-4" style={{ fontSize: "16px", fontWeight: "500" }}>
+                          Contact
+                          <i className="fal fa-arrow-right-long ms-2"></i>
+                        </button>
+                        <button 
+                          onClick={() => setShowHireModal(true)} 
+                          className="ud-btn btn-thm px-4" 
+                          style={{ 
+                            fontSize: "16px", 
+                            fontWeight: "500", 
+                            backgroundColor: "#28a745", 
+                            borderColor: "#28a745", 
+                            color: "white" 
+                          }}
+                        >
+                          Hire Me
+                          <i className="fal fa-briefcase ms-2"></i>
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -391,6 +624,202 @@ export default function FreelancerProfile() {
               </div>
             </div>
           </div>
+
+          {/* Hire Me Modal Overlay */}
+          {showHireModal && (
+            <div className="custom-modal-overlay d-flex align-items-center justify-content-center" style={{
+              position: "fixed",
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              backgroundColor: "rgba(0,0,0,0.5)",
+              zIndex: 9999,
+              overflowY: "auto",
+              padding: "20px"
+            }}>
+              <div className="bg-white rounded-4 shadow p-4" style={{ width: "100%", maxWidth: "600px", maxHeight: "90vh", overflowY: "auto" }}>
+                <div className="d-flex justify-content-between align-items-center mb-3">
+                  <h4 className="fw-bold mb-0">Hire {profile?.full_name || account?.user_name}</h4>
+                  <button onClick={() => setShowHireModal(false)} className="btn btn-link text-muted p-0" style={{ textDecoration: "none", fontSize: "20px" }}>
+                    <i className="fas fa-times"></i>
+                  </button>
+                </div>
+
+                {hireSuccess ? (
+                  <div className="alert alert-success text-center py-4 my-3">
+                    <i className="fas fa-check-circle text-success mb-2" style={{ fontSize: "40px" }}></i>
+                    <h5>Offer Sent Successfully!</h5>
+                    <p className="text-muted mb-0">A direct project offer has been sent to the freelancer.</p>
+                  </div>
+                ) : (
+                  <form onSubmit={handleHireSubmit}>
+                    {hireError && <div className="alert alert-danger p-2 small">{hireError}</div>}
+                    
+                    <div className="mb-3">
+                      <label className="form-label fw-semibold">Project Title <span className="text-danger">*</span></label>
+                      <input
+                        type="text"
+                        name="title"
+                        className="form-control"
+                        value={hireProject.title}
+                        onChange={handleHireChange}
+                        placeholder="e.g. Need Web Development"
+                        required
+                      />
+                    </div>
+
+                    <div className="mb-3">
+                      <label className="form-label fw-semibold">Description <span className="text-danger">*</span></label>
+                      <textarea
+                        name="description"
+                        className="form-control"
+                        value={hireProject.description}
+                        onChange={handleHireChange}
+                        rows="4"
+                        placeholder="Describe the scope of work..."
+                        required
+                      ></textarea>
+                    </div>
+
+                    <div className="row mb-3">
+                      <div className="col-md-6">
+                        <label className="form-label fw-semibold">Category <span className="text-danger">*</span></label>
+                        <select
+                          name="category"
+                          className="form-select"
+                          value={hireProject.category}
+                          onChange={handleHireChange}
+                          required
+                        >
+                          <option value="">Select Category</option>
+                          {categories.map(c => <option key={c} value={c}>{c}</option>)}
+                        </select>
+                      </div>
+                      <div className="col-md-6">
+                        <label className="form-label fw-semibold">Subcategory</label>
+                        <select
+                          name="subcategory"
+                          className="form-select"
+                          value={hireProject.subcategory}
+                          onChange={handleHireChange}
+                          disabled={!hireProject.category}
+                        >
+                          <option value="">Select Subcategory</option>
+                          {hireProject.category && subcategoriesMap[hireProject.category]?.map(s => (
+                            <option key={s} value={s}>{s}</option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+
+                    <div className="mb-3">
+                      <label className="form-label fw-semibold">Required Skills (Comma separated)</label>
+                      <input
+                        type="text"
+                        name="skills"
+                        className="form-control"
+                        value={hireProject.skills}
+                        onChange={handleHireChange}
+                        placeholder="React, CSS, Node.js"
+                      />
+                    </div>
+
+                    <div className="row mb-3">
+                      <div className="col-md-6">
+                        <label className="form-label fw-semibold">Budget Type</label>
+                        <select
+                          name="budgetType"
+                          className="form-select"
+                          value={hireProject.budgetType}
+                          onChange={handleHireChange}
+                        >
+                          <option value="fixed">Fixed Price</option>
+                          <option value="hourly">Hourly Rate</option>
+                        </select>
+                      </div>
+                      <div className="col-md-6">
+                        {hireProject.budgetType === 'fixed' ? (
+                          <div>
+                            <label className="form-label fw-semibold">Fixed Budget ($)</label>
+                            <input
+                              type="number"
+                              name="fixedBudget"
+                              className="form-control"
+                              value={hireProject.fixedBudget}
+                              onChange={handleHireChange}
+                              placeholder="e.g. 500"
+                              required
+                            />
+                          </div>
+                        ) : (
+                          <div className="row">
+                            <div className="col-6">
+                              <label className="form-label fw-semibold">Min ($/hr)</label>
+                              <input
+                                type="number"
+                                name="minHourlyRate"
+                                className="form-control"
+                                value={hireProject.minHourlyRate}
+                                onChange={handleHireChange}
+                                placeholder="e.g. 20"
+                                required
+                              />
+                            </div>
+                            <div className="col-6">
+                              <label className="form-label fw-semibold">Max ($/hr)</label>
+                              <input
+                                type="number"
+                                name="maxHourlyRate"
+                                className="form-control"
+                                value={hireProject.maxHourlyRate}
+                                onChange={handleHireChange}
+                                placeholder="e.g. 50"
+                                required
+                              />
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="row mb-3">
+                      <div className="col-md-6">
+                        <label className="form-label fw-semibold">Duration</label>
+                        <select
+                          name="duration"
+                          className="form-select"
+                          value={hireProject.duration}
+                          onChange={handleHireChange}
+                        >
+                          {projectDurations.map(d => <option key={d} value={d}>{d}</option>)}
+                        </select>
+                      </div>
+                      <div className="col-md-6">
+                        <label className="form-label fw-semibold">Deadline</label>
+                        <input
+                          type="date"
+                          name="deadline"
+                          className="form-control"
+                          value={hireProject.deadline}
+                          onChange={handleHireChange}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="d-flex justify-content-end gap-2 mt-4">
+                      <button type="button" onClick={() => setShowHireModal(false)} className="btn btn-secondary px-4 py-2 rounded-3" disabled={hireLoading}>
+                        Cancel
+                      </button>
+                      <button type="submit" className="btn btn-primary px-4 py-2 rounded-3" disabled={hireLoading} style={{ backgroundColor: "#1d78d3", borderColor: "#1d78d3" }}>
+                        {hireLoading ? "Sending Offer..." : "Send Hire Offer"}
+                      </button>
+                    </div>
+                  </form>
+                )}
+              </div>
+            </div>
+          )}
       </ClientDashboardLayout>
     </>
   );

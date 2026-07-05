@@ -5,6 +5,11 @@ import {
   updateSubscriptionPlan,
   deleteSubscriptionPlan,
   togglePlanStatus,
+  getSalesOffers,
+  createSalesOffer,
+  updateSalesOffer,
+  deleteSalesOffer,
+  toggleSalesOfferStatus,
 } from "@/services/adminSubscriptionApi";
 
 const PLAN_COLORS = {
@@ -16,6 +21,22 @@ const PLAN_COLORS = {
 };
 
 export default function SubscriptionControl() {
+  // sales offer state
+  const [sales, setSales] = useState([]);
+  const [loadingSales, setLoadingSales] = useState(true);
+  const [showSalesForm, setShowSalesForm] = useState(false);
+  const [editingSale, setEditingSale] = useState(null);
+  const [saleName, setSaleName] = useState("");
+  const [saleDiscount, setSaleDiscount] = useState("");
+  const [saleCondition, setSaleCondition] = useState("subscriber_count");
+  const [saleStartDate, setSaleStartDate] = useState("");
+  const [saleEndDate, setSaleEndDate] = useState("");
+  const [saleSubLimit, setSaleSubLimit] = useState("");
+  const [saleActive, setSaleActive] = useState(true);
+  const [savingSale, setSavingSale] = useState(false);
+  const [showDeleteSale, setShowDeleteSale] = useState(false);
+  const [toDeleteSale, setToDeleteSale] = useState(null);
+
   const [plans, setPlans] = useState([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
@@ -40,7 +61,22 @@ export default function SubscriptionControl() {
   // toast
   const [toast, setToast] = useState(null);
 
-  useEffect(() => { loadPlans(); }, []);
+  useEffect(() => { 
+    loadPlans(); 
+    loadSales();
+  }, []);
+
+  const loadSales = async () => {
+    setLoadingSales(true);
+    try {
+      const res = await getSalesOffers();
+      setSales(Array.isArray(res.data) ? res.data : []);
+    } catch (err) {
+      showToast('error', err.message || 'Failed to load sales campaigns');
+    } finally {
+      setLoadingSales(false);
+    }
+  };
 
   const loadPlans = async () => {
     setLoading(true);
@@ -53,6 +89,105 @@ export default function SubscriptionControl() {
       setLoading(false);
     }
   };
+
+
+
+  function openCreateSale() {
+    setEditingSale(null);
+    setSaleName("");
+    setSaleDiscount("");
+    setSaleCondition("subscriber_count");
+    setSaleStartDate("");
+    setSaleEndDate("");
+    setSaleSubLimit("");
+    setSaleActive(true);
+    setShowSalesForm(true);
+  }
+
+  function openEditSale(sale) {
+    setEditingSale(sale);
+    setSaleName(sale.sale_name);
+    setSaleDiscount(String(sale.discount_percent));
+    setSaleCondition(sale.condition_type);
+    setSaleStartDate(sale.start_date ? new Date(sale.start_date).toISOString().slice(0, 16) : "");
+    setSaleEndDate(sale.end_date ? new Date(sale.end_date).toISOString().slice(0, 16) : "");
+    setSaleSubLimit(sale.subscriber_limit ? String(sale.subscriber_limit) : "");
+    setSaleActive(sale.is_active);
+    setShowSalesForm(true);
+  }
+
+  async function saveSalesForm() {
+    const name = saleName.trim();
+    const discount = Number(saleDiscount || 0);
+    const cond = saleCondition;
+    const limit = saleSubLimit ? Number(saleSubLimit) : null;
+    const start = saleStartDate || null;
+    const end = saleEndDate || null;
+
+    if (!name || discount <= 0 || !cond) return showToast('error', 'Sale name, discount percent, and condition are required');
+    if (discount > 100) return showToast('error', 'Discount percent cannot be greater than 100%');
+
+    setSavingSale(true);
+    try {
+      if (editingSale) {
+        await updateSalesOffer(editingSale.offer_id, {
+          sale_name: name,
+          discount_percent: discount,
+          condition_type: cond,
+          start_date: start,
+          end_date: end,
+          subscriber_limit: limit,
+          is_active: saleActive,
+        });
+        showToast('success', `Campaign "${name}" updated successfully`);
+      } else {
+        await createSalesOffer({
+          sale_name: name,
+          discount_percent: discount,
+          condition_type: cond,
+          start_date: start,
+          end_date: end,
+          subscriber_limit: limit,
+          is_active: saleActive,
+        });
+        showToast('success', `Campaign "${name}" created successfully`);
+      }
+      setShowSalesForm(false);
+      await loadSales();
+    } catch (err) {
+      showToast('error', err.message || 'Save failed');
+    } finally {
+      setSavingSale(false);
+    }
+  }
+
+  async function handleToggleSale(sale) {
+    try {
+      await toggleSalesOfferStatus(sale.offer_id);
+      showToast('success', `Campaign "${sale.sale_name}" ${sale.is_active ? 'deactivated' : 'activated'}`);
+      await loadSales();
+    } catch (err) {
+      showToast('error', err.message || 'Failed to toggle status');
+    }
+  }
+
+  function confirmDeleteSale(sale) {
+    setToDeleteSale(sale);
+    setShowDeleteSale(true);
+  }
+
+  async function performDeleteSale() {
+    if (!toDeleteSale) return;
+    try {
+      await deleteSalesOffer(toDeleteSale.offer_id);
+      showToast('success', 'Campaign deleted successfully');
+      setShowDeleteSale(false);
+      setToDeleteSale(null);
+      await loadSales();
+    } catch (err) {
+      showToast('error', err.message || 'Delete failed');
+    }
+  }
 
   const showToast = (type, msg) => {
     setToast({ type, msg });
@@ -280,6 +415,88 @@ export default function SubscriptionControl() {
             </div>
           </div>
         </div>
+
+        {/* Sales Campaigns Section */}
+        <div className="row pb40 mt-5">
+          <div className="col-lg-12">
+            <div className="dashboard_title_area d-flex align-items-center justify-content-between flex-wrap gap-2">
+              <div>
+                <h2>Subscription Sales Campaigns</h2>
+                <p className="text-muted">Manage promotional discounts, seasonal sales (Xmas, launch offers), and thresholds.</p>
+              </div>
+              <button className="btn btn-primary text-white" onClick={openCreateSale}>
+                Create Campaign
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div className="row mb-5">
+          <div className="col-lg-12">
+            <div className="card shadow-sm border-0 rounded-4 overflow-hidden mb-4">
+              <div className="card-body p-0">
+                <div className="table-responsive">
+                  <table className="table table-hover align-middle mb-0" style={{ fontSize: "0.9rem" }}>
+                    <thead className="table-light">
+                      <tr>
+                        <th className="ps-4">Sale Name</th>
+                        <th>Discount</th>
+                        <th>Condition Type</th>
+                        <th>Target Details</th>
+                        <th>Status</th>
+                        <th className="pe-4 text-end">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {sales.map((sale) => (
+                        <tr key={sale.offer_id}>
+                          <td className="ps-4 fw-bold">{sale.sale_name}</td>
+                          <td>
+                            <span className="badge bg-warning text-dark fw-bold px-2.5 py-1.5 rounded-3">
+                              {parseFloat(sale.discount_percent)}% Off
+                            </span>
+                          </td>
+                          <td className="text-capitalize">{sale.condition_type.replace('_', ' ')}</td>
+                          <td>
+                            {sale.condition_type === 'subscriber_count' ? (
+                              <span>First <strong>{sale.subscriber_limit?.toLocaleString()}</strong> Subscribers</span>
+                            ) : (
+                              <span>
+                                {sale.start_date ? new Date(sale.start_date).toLocaleDateString() : 'Immediate'} - {sale.end_date ? new Date(sale.end_date).toLocaleDateString() : 'No Limit'}
+                              </span>
+                            )}
+                          </td>
+                          <td>
+                            <span className={`badge ${sale.is_active ? 'bg-success bg-opacity-10 text-success' : 'bg-secondary bg-opacity-10 text-secondary'} px-2 py-1`}>
+                              {sale.is_active ? 'Active' : 'Inactive'}
+                            </span>
+                          </td>
+                          <td className="pe-4 text-end">
+                            <div className="d-flex justify-content-end gap-2">
+                              <button className="btn btn-sm btn-outline-secondary" onClick={() => openEditSale(sale)}>Edit</button>
+                              <button className="btn btn-sm btn-outline-danger" onClick={() => confirmDeleteSale(sale)}>Delete</button>
+                              <button
+                                className={`btn btn-sm ${sale.is_active ? 'btn-outline-warning' : 'btn-outline-success'}`}
+                                onClick={() => handleToggleSale(sale)}
+                              >
+                                {sale.is_active ? 'Deactivate' : 'Activate'}
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                      {sales.length === 0 && (
+                        <tr>
+                          <td colSpan={6} className="text-center py-4 text-muted">No promotional campaigns configured.</td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* Create / Edit Modal */}
@@ -360,6 +577,96 @@ export default function SubscriptionControl() {
               <div className="modal-footer">
                 <button className="btn btn-secondary text-white" onClick={() => setShowDelete(false)}>Cancel</button>
                 <button className="btn btn-danger text-white" onClick={performDelete}>Delete</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Sales Campaign Modal */}
+      {showSalesForm && (
+        <div className="modal fade show" style={{ display: "block", background: "rgba(0,0,0,0.45)", zIndex: 2000 }} role="dialog" aria-modal="true">
+          <div className="modal-dialog modal-dialog-centered modal-lg">
+            <div className="modal-content">
+              <div className="modal-header">
+                <h5 className="modal-title">{editingSale ? "Edit Sales Campaign" : "Create Sales Campaign"}</h5>
+                <button type="button" className="btn-close" onClick={() => setShowSalesForm(false)} aria-label="Close" />
+              </div>
+              <div className="modal-body">
+                <div className="row g-3 mb-3">
+                  <div className="col-md-6">
+                    <label className="form-label">Sale Name</label>
+                    <input className="form-control" value={saleName} onChange={(e) => setSaleName(e.target.value)} placeholder="e.g. Xmas Sale, Launch Offer" />
+                  </div>
+                  <div className="col-md-6">
+                    <label className="form-label">Discount Percentage (%)</label>
+                    <input type="number" className="form-control" value={saleDiscount} onChange={(e) => setSaleDiscount(e.target.value)} min={1} max={100} placeholder="e.g. 30" />
+                  </div>
+                </div>
+                <div className="row g-3 mb-3">
+                  <div className="col-md-6">
+                    <label className="form-label">Campaign Trigger Condition</label>
+                    <select className="form-select" value={saleCondition} onChange={(e) => setSaleCondition(e.target.value)}>
+                      <option value="subscriber_count">Subscriber Target Count</option>
+                      <option value="date">Date Interval Duration</option>
+                    </select>
+                  </div>
+                  <div className="col-md-6">
+                    <label className="form-label">Status</label>
+                    <div className="form-check form-switch mt-2">
+                      <input className="form-check-input" type="checkbox" id="saleActiveSwitch" checked={saleActive} onChange={(e) => setSaleActive(e.target.checked)} />
+                      <label className="form-check-label" htmlFor="saleActiveSwitch">{saleActive ? 'Active' : 'Inactive'}</label>
+                    </div>
+                  </div>
+                </div>
+                {saleCondition === 'subscriber_count' ? (
+                  <div className="mb-3">
+                    <label className="form-label">Target Subscriber Limit</label>
+                    <input type="number" className="form-control" value={saleSubLimit} onChange={(e) => setSaleSubLimit(e.target.value)} min={1} placeholder="e.g. 10000" />
+                    <small className="text-muted">Campaign automatically ends when total paid active subscribers count reaches this limit</small>
+                  </div>
+                ) : (
+                  <div className="row g-3 mb-3">
+                    <div className="col-md-6">
+                      <label className="form-label">Start Date &amp; Time</label>
+                      <input type="datetime-local" className="form-control" value={saleStartDate} onChange={(e) => setSaleStartDate(e.target.value)} />
+                    </div>
+                    <div className="col-md-6">
+                      <label className="form-label">End Date &amp; Time</label>
+                      <input type="datetime-local" className="form-control" value={saleEndDate} onChange={(e) => setSaleEndDate(e.target.value)} />
+                    </div>
+                  </div>
+                )}
+              </div>
+              <div className="modal-footer">
+                <button className="btn btn-secondary text-white" onClick={() => setShowSalesForm(false)}>Cancel</button>
+                <button className="btn btn-primary text-white" onClick={saveSalesForm} disabled={savingSale}>
+                  {savingSale ? <span className="spinner-border spinner-border-sm me-1" /> : null}
+                  Save Campaign
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Sales Campaign Confirmation Modal */}
+      {showDeleteSale && toDeleteSale && (
+        <div className="modal fade show" style={{ display: "block", background: "rgba(0,0,0,0.45)", zIndex: 2000 }} role="dialog" aria-modal="true">
+          <div className="modal-dialog modal-dialog-centered">
+            <div className="modal-content">
+              <div className="modal-header">
+                <h5 className="modal-title">Delete Campaign</h5>
+                <button type="button" className="btn-close" onClick={() => setShowDeleteSale(false)} aria-label="Close" />
+              </div>
+              <div className="modal-body">
+                <p className="mb-0">
+                  Are you sure you want to delete the promotional campaign <strong>{toDeleteSale.sale_name}</strong>? This action cannot be undone.
+                </p>
+              </div>
+              <div className="modal-footer">
+                <button className="btn btn-secondary text-white" onClick={() => setShowDeleteSale(false)}>Cancel</button>
+                <button className="btn btn-danger text-white" onClick={performDeleteSale}>Delete</button>
               </div>
             </div>
           </div>

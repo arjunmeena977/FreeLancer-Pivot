@@ -48,6 +48,77 @@ export class ProjectService {
   static async updateMilestone(milestone_id, updates) {
     return await MilestoneRepo.update(milestone_id, updates);
   }
+
+  static async getProjectOffers(freelancer_id) {
+    return await ProjectRepo.findOffersByFreelancer(freelancer_id);
+  }
+
+  static async acceptProjectOffer(project_id, freelancer_id) {
+    const project = await ProjectRepo.findById(project_id);
+    if (!project) {
+      throw new Error("Project not found");
+    }
+    if (project.freelancer_id !== freelancer_id) {
+      throw new Error("Unauthorized to accept this project offer");
+    }
+    if (project.status !== 'open') {
+      throw new Error("Project offer is no longer open");
+    }
+
+    const updated = await ProjectRepo.update(project_id, {
+      status: 'in_progress',
+      hired_at: new Date()
+    });
+
+    try {
+      const { NotificationService } = await import("./notification.service.js");
+      await NotificationService.createNotification({
+        user_id: project.client_id,
+        type: 'project_started',
+        title: 'Project Offer Accepted',
+        message: `Freelancer accepted your direct project offer for "${project.title}".`,
+        reference_id: project_id,
+        reference_type: 'project'
+      });
+    } catch (notifErr) {
+      console.error("[ProjectService.acceptProjectOffer] Notification failed:", notifErr.message);
+    }
+
+    return updated;
+  }
+
+  static async rejectProjectOffer(project_id, freelancer_id) {
+    const project = await ProjectRepo.findById(project_id);
+    if (!project) {
+      throw new Error("Project not found");
+    }
+    if (project.freelancer_id !== freelancer_id) {
+      throw new Error("Unauthorized to reject this project offer");
+    }
+    if (project.status !== 'open') {
+      throw new Error("Project offer is no longer open");
+    }
+
+    const updated = await ProjectRepo.update(project_id, {
+      status: 'cancelled'
+    });
+
+    try {
+      const { NotificationService } = await import("./notification.service.js");
+      await NotificationService.createNotification({
+        user_id: project.client_id,
+        type: 'project_cancelled',
+        title: 'Project Offer Declined',
+        message: `Freelancer declined your direct project offer for "${project.title}".`,
+        reference_id: project_id,
+        reference_type: 'project'
+      });
+    } catch (notifErr) {
+      console.error("[ProjectService.rejectProjectOffer] Notification failed:", notifErr.message);
+    }
+
+    return updated;
+  }
 }
 
 // ============================

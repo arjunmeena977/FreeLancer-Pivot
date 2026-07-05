@@ -3,6 +3,7 @@ import { ProjectRepo } from "../repositories/project.repo.js";
 import { ClientAnalyticsRepo } from "../repositories/client-analytics.repo.js";
 import { DisputeService } from "../services/freelancer.service.js";
 import { ContestService } from "../services/contest.service.js";
+import { AccountRepo } from "../repositories/account.repo.js";
 import {
     buildMetaDescription,
     buildMetaTitle,
@@ -113,7 +114,8 @@ export class ClientController {
                 expertiseLevel,
                 featured,
                 urgent,
-                sealed
+                sealed,
+                freelancerId
             } = req.body;
 
             // Validation
@@ -122,6 +124,16 @@ export class ClientController {
                     success: false, 
                     error: "Title, description, category, and skills are required" 
                 });
+            }
+
+            if (freelancerId) {
+                const freelancer = await AccountRepo.findById(freelancerId);
+                if (!freelancer) {
+                    return res.status(404).json({ success: false, error: "Freelancer not found" });
+                }
+                if (freelancer.user_type !== 'freelancer') {
+                    return res.status(400).json({ success: false, error: "Target user is not a freelancer" });
+                }
             }
 
             if (!budgetType || (budgetType !== 'fixed' && budgetType !== 'hourly')) {
@@ -162,6 +174,7 @@ export class ClientController {
             // Create project object
             const projectData = {
                 client_id,
+                freelancer_id: freelancerId || null,
                 title,
                 description,
                 category,

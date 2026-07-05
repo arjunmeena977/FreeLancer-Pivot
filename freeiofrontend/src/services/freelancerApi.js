@@ -202,6 +202,21 @@ export const getActiveProjects = async () => {
   return response.data;
 };
 
+export const getDirectOffers = async () => {
+  const response = await axios.get(`${FREELANCER_API_URL}/projects/offers`, createAuthHeaders());
+  return response.data;
+};
+
+export const acceptOffer = async (projectId) => {
+  const response = await axios.put(`${FREELANCER_API_URL}/projects/${projectId}/accept-offer`, {}, createAuthHeaders());
+  return response.data;
+};
+
+export const rejectOffer = async (projectId) => {
+  const response = await axios.put(`${FREELANCER_API_URL}/projects/${projectId}/reject-offer`, {}, createAuthHeaders());
+  return response.data;
+};
+
 export const getProjectById = async (id) => {
   try {
     const response = await axios.get(`${FREELANCER_API_URL}/projects/${id}`, createAuthHeaders());
@@ -611,5 +626,10 @@ export const deleteNotification = async (id) => {
     `${FREELANCER_API_URL}/notifications/${id}`, 
     createAuthHeaders()
   );
+  return response.data;
+};
+
+export const getActiveSubscriptionSale = async () => {
+  const response = await axios.get(`${API_BASE_URL}/subscriptions/active-sale`);
   return response.data;
 };

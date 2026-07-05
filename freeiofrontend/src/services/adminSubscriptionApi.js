@@ -50,3 +50,33 @@ export async function togglePlanStatus(id) {
     method: "PUT",
   });
 }
+
+export async function getSalesOffers() {
+  return fetchJson(`${API.BaseUrl}/admin/subscriptions/sales-offers`);
+}
+
+export async function createSalesOffer(offerData) {
+  return fetchJson(`${API.BaseUrl}/admin/subscriptions/sales-offers`, {
+    method: "POST",
+    body: JSON.stringify(offerData),
+  });
+}
+
+export async function updateSalesOffer(id, offerData) {
+  return fetchJson(`${API.BaseUrl}/admin/subscriptions/sales-offers/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(offerData),
+  });
+}
+
+export async function deleteSalesOffer(id) {
+  return fetchJson(`${API.BaseUrl}/admin/subscriptions/sales-offers/${id}`, {
+    method: "DELETE",
+  });
+}
+
+export async function toggleSalesOfferStatus(id) {
+  return fetchJson(`${API.BaseUrl}/admin/subscriptions/sales-offers/${id}/toggle`, {
+    method: "PUT",
+  });
+}

@@ -5,7 +5,7 @@ export class ProjectRepo {
   // Get all open projects for freelancer to browse
   static async findOpenProjects(filters = {}, limit = 20, offset = 0) {
     // Build WHERE clause
-    let whereClause = `WHERE p.status = 'open'`;
+    let whereClause = `WHERE p.status = 'open' AND p.freelancer_id IS NULL`;
     const values = [];
     let paramIndex = 1;
 
@@ -167,17 +167,18 @@ export class ProjectRepo {
   static async create(project) {
     const query = `
       INSERT INTO projects (
-        client_id, title, description, budget_min, budget_max, fixed_budget, 
+        client_id, freelancer_id, title, description, budget_min, budget_max, fixed_budget, 
         budget_type, category, subcategory, skills_required, experience_level,
         project_duration, deadline, attachments, status, slug, meta_title,
-        meta_description, schema_json
+        meta_description, schema_json, hired_at
       )
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21)
       RETURNING *
     `;
 
     const values = [
       project.client_id,
+      project.freelancer_id || null,
       project.title,
       project.description,
       project.budget_min,
@@ -196,6 +197,7 @@ export class ProjectRepo {
       project.meta_title,
       project.meta_description,
       project.schema_json,
+      project.hired_at || null,
     ];
 
     const result = await pool.query(query, values);
@@ -316,6 +318,23 @@ export class ProjectRepo {
       result = await pool.query(fallbackQuery, [limit]);
     }
 
+    return result.rows;
+  }
+
+  // Find pending direct project offers for a freelancer
+  static async findOffersByFreelancer(freelancer_id) {
+    const result = await pool.query(
+      `SELECT p.*, 
+        a.user_name as client_name,
+        a.user_email as client_email,
+        a.first_name as client_first_name,
+        a.last_name as client_last_name
+      FROM projects p
+      LEFT JOIN accounts a ON p.client_id = a.user_id
+      WHERE p.freelancer_id = $1 AND p.status = 'open'
+      ORDER BY p.created_at DESC`,
+      [freelancer_id]
+    );
     return result.rows;
   }
 }

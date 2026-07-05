@@ -19,6 +19,99 @@ const categories = [
   "Engineering & Architecture", "Legal", "Finance & Accounting"
 ];
 
+const subcategoriesMap = {
+  "Web Development": [
+    "Frontend Development",
+    "Backend Development",
+    "Full Stack Development",
+    "WordPress/CMS Development",
+    "E-commerce Development",
+    "Web Application",
+    "Other Web Development"
+  ],
+  "Mobile Development": [
+    "iOS App Development",
+    "Android App Development",
+    "Cross-Platform Apps (React Native/Flutter)",
+    "Mobile App UI/UX Design",
+    "Other Mobile Development"
+  ],
+  "Design & Creative": [
+    "UI/UX Design",
+    "Graphic Design",
+    "Logo & Brand Identity",
+    "Illustration & Vector Art",
+    "Video Editing & Animation",
+    "3D Modeling & Rendering",
+    "Other Design & Creative"
+  ],
+  "Writing & Translation": [
+    "Content Writing & Blogging",
+    "Copywriting",
+    "Creative Writing",
+    "Technical Writing",
+    "Translation & Localization",
+    "Proofreading & Editing",
+    "Other Writing & Translation"
+  ],
+  "Marketing & Sales": [
+    "Search Engine Optimization (SEO)",
+    "Social Media Marketing (SMM)",
+    "Search Engine Marketing (SEM/PPC)",
+    "Email Marketing",
+    "Content Marketing",
+    "Lead Generation & Sales",
+    "Other Marketing & Sales"
+  ],
+  "Admin & Customer Support": [
+    "Virtual Assistant",
+    "Data Entry",
+    "Customer Support (Chat/Email/Phone)",
+    "Technical Support",
+    "Project Management",
+    "Other Admin Support"
+  ],
+  "IT & Networking": [
+    "Cloud Computing (AWS/GCP/Azure)",
+    "System Administration",
+    "Network Security & Cyber Security",
+    "DevOps Engineering",
+    "Database Administration",
+    "Other IT & Networking"
+  ],
+  "Data Science & Analytics": [
+    "Data Analysis & Visualization",
+    "Machine Learning & AI",
+    "Data Engineering",
+    "Business Intelligence",
+    "Quantitative Analysis",
+    "Other Data Science"
+  ],
+  "Engineering & Architecture": [
+    "CAD Design & Drafting",
+    "3D Modeling & CAD",
+    "Civil & Structural Engineering",
+    "Mechanical Engineering",
+    "Electrical Engineering",
+    "Other Engineering"
+  ],
+  "Legal": [
+    "Contract Law & Drafting",
+    "Intellectual Property (IP)",
+    "Corporate & Business Law",
+    "Legal Research & Writing",
+    "Other Legal Services"
+  ],
+  "Finance & Accounting": [
+    "Bookkeeping",
+    "Tax Preparation & Planning",
+    "Financial Analysis & Modeling",
+    "Accounting & Auditing",
+    "Personal Finance & Wealth Management",
+    "Other Finance & Accounting"
+  ]
+};
+
 const projectDurations = [
   "Less than 1 week", "1-2 weeks", "2-4 weeks", "1-3 months", "3-6 months", "More than 6 months"
 ];
@@ -58,10 +151,20 @@ export default function PostProject() {
   const handleChange = (e) => {
     const { name, value, type, checked, files } = e.target;
     const nextValue = type === 'checkbox' ? checked : type === 'file' ? Array.from(files || []) : value;
-    setProject({ 
-      ...project, 
-      [name]: nextValue 
-    });
+    
+    if (name === 'category') {
+      setProject({ 
+        ...project, 
+        category: nextValue,
+        subcategory: "" // Reset subcategory when category changes
+      });
+    } else {
+      setProject({ 
+        ...project, 
+        [name]: nextValue 
+      });
+    }
+    
     // Clear error when user types
     if (errors[name]) {
       setErrors({ ...errors, [name]: '' });
@@ -409,14 +512,20 @@ export default function PostProject() {
 
                       <div className="col-md-6">
                         <label className="form-label fw-semibold">Subcategory (Optional)</label>
-                        <input
-                          type="text"
+                        <select
                           name="subcategory"
-                          className="form-control"
+                          className="form-select"
                           value={project.subcategory}
                           onChange={handleChange}
-                          placeholder="e.g., Logo Design, Landing Page"
-                        />
+                          disabled={!project.category}
+                        >
+                          <option value="">
+                            {project.category ? "Select a subcategory" : "Select a category first"}
+                          </option>
+                          {project.category && subcategoriesMap[project.category]?.map(sub => (
+                            <option key={sub} value={sub}>{sub}</option>
+                          ))}
+                        </select>
                       </div>
                     </div>
 

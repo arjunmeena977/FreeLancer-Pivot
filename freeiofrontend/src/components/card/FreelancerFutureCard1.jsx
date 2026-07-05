@@ -9,8 +9,11 @@ export default function FreelancerFutureCard1({ data }) {
         <div className="list-thumb">
           <img
             className="w-100 h-100 object-fit-cover"
-            src={data.img}
+            src={data?.img || data?.avatar || "/images/team/client-1.png"}
             alt="thumbnail"
+            onError={(e) => {
+              e.target.src = "/images/team/client-1.png";
+            }}
           />
           <a
             onClick={() => setFavActive(!isFavActive)}
@@ -20,15 +23,19 @@ export default function FreelancerFutureCard1({ data }) {
           </a>
         </div>
         <div className="list-content">
-          <p className="list-text body-color fz14 mb-1">{data.category}</p>
+          <p className="list-text body-color fz14 mb-1">{data?.category || data?.role || "Service"}</p>
           <h6 className="list-title">
-            <Link to="/services-single">{data.title.slice(0, 40) + "..."}</Link>
+            <Link to="/services-single">
+              {data?.title 
+                ? (data.title.length > 40 ? data.title.slice(0, 40) + "..." : data.title) 
+                : (data?.name || "Untitled Service")}
+            </Link>
           </h6>
           <div className="review-meta d-flex align-items-center">
             <i className="fas fa-star fz10 review-color me-2" />
             <p className="mb-0 body-color fz14">
-              <span className="dark-color me-2">{data.rating}</span>
-              {data.review} reviews
+              <span className="dark-color me-2">{data?.rating || "0.0"}</span>
+              {data?.review || data?.reviews || "0"} reviews
             </p>
           </div>
           <hr className="my-2" />
@@ -37,7 +44,7 @@ export default function FreelancerFutureCard1({ data }) {
               <p className="mb-0 body-color">
                 Starting at
                 <span className="fz17 fw500 dark-color ms-1">
-                  ${data.price}
+                  ${data?.price || "25"}
                 </span>
               </p>
             </div>

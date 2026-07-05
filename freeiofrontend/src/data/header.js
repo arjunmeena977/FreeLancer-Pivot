@@ -57,6 +57,9 @@ export const header3 = [
   "/pricing",
   "/terms",
   "/ui-elements",
+  "/privacy-policy",
+  "/terms-conditions",
+  "/about-us",
 ];
 export const header4 = ["/home-3"];
 export const header5 = ["/home-4"];

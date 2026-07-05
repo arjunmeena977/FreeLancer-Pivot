@@ -3,6 +3,7 @@ import { SubscriptionRepo } from '../repositories/subscription.repo.js';
 import { SubscriptionPlanRepo as SubscriptionPlansRepo } from '../repositories/subscription-plans.repo.js';
 import { WalletRepo } from '../repositories/wallet.repo.js';
 import { TransactionRepo } from '../repositories/transaction.repo.js';
+import { SubscriptionSalesRepo } from '../repositories/subscription-sales.repo.js';
 import { StatusCodes } from 'http-status-codes';
 
 function buildPlanFeatures(plan) {
@@ -98,6 +99,14 @@ export class SubscriptionPaymentController {
         finalPrice = finalPrice * 3 * 0.95; // 5% discount for quarterly
       } else if (billingCycle === 'yearly') {
         finalPrice = finalPrice * 12 * 0.85; // 15% discount for yearly
+      }
+
+      // Apply sales offer if active
+      const activeSale = await SubscriptionSalesRepo.getActiveSale();
+      if (activeSale) {
+        const discountFactor = (100 - parseFloat(activeSale.discount_percent)) / 100;
+        finalPrice = finalPrice * discountFactor;
+        finalPrice = Math.round(finalPrice * 100) / 100; // Round to 2 decimal places
       }
 
       // Check if user already has an active subscription
@@ -408,6 +417,28 @@ export class SubscriptionPaymentController {
       return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
         success: false,
         message: error.message || 'Failed to fetch subscription plans'
+      });
+    }
+  }
+
+  /**
+   * Get active sale configuration
+   * GET /api/subscriptions/active-sale
+   */
+  static async getActiveSale(req, res) {
+    try {
+      const sale = await SubscriptionSalesRepo.getActiveSale();
+      return res.status(StatusCodes.OK).json({
+        success: true,
+        data: {
+          sale: sale
+        }
+      });
+    } catch (error) {
+      console.error('Error fetching active subscription sale:', error);
+      return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
+        success: false,
+        message: error.message || 'Failed to fetch active subscription sale'
       });
     }
   }

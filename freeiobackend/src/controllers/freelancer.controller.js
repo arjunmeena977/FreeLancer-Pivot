@@ -132,6 +132,43 @@ export class ProjectController {
       return res.status(500).json({ error: error.message });
     }
   }
+
+  static async getProjectOffers(req, res) {
+    try {
+      const freelancer_id = req.user.id;
+      const offers = await ProjectService.getProjectOffers(freelancer_id);
+      return res.status(200).json({ success: true, data: offers });
+    } catch (error) {
+      console.error("[ProjectController.getProjectOffers]:", error);
+      return res.status(500).json({ success: false, error: error.message });
+    }
+  }
+
+  static async acceptProjectOffer(req, res) {
+    try {
+      const { id } = req.params;
+      const freelancer_id = req.user.id;
+      
+      const updated = await ProjectService.acceptProjectOffer(id, freelancer_id);
+      return res.status(200).json({ success: true, message: "Project offer accepted successfully", data: updated });
+    } catch (error) {
+      console.error("[ProjectController.acceptProjectOffer]:", error);
+      return res.status(500).json({ success: false, error: error.message });
+    }
+  }
+
+  static async rejectProjectOffer(req, res) {
+    try {
+      const { id } = req.params;
+      const freelancer_id = req.user.id;
+      
+      const updated = await ProjectService.rejectProjectOffer(id, freelancer_id);
+      return res.status(200).json({ success: true, message: "Project offer rejected successfully", data: updated });
+    } catch (error) {
+      console.error("[ProjectController.rejectProjectOffer]:", error);
+      return res.status(500).json({ success: false, error: error.message });
+    }
+  }
 }
 
 // ============================

@@ -15,4 +15,10 @@ router.put("/plans/:id", AdminSubscriptionController.updatePlan);
 router.delete("/plans/:id", AdminSubscriptionController.deletePlan);
 router.put("/plans/:id/toggle", AdminSubscriptionController.togglePlanStatus);
 
+router.get("/sales-offers", AdminSubscriptionController.getSalesOffers);
+router.post("/sales-offers", AdminSubscriptionController.createSalesOffer);
+router.put("/sales-offers/:id", AdminSubscriptionController.updateSalesOffer);
+router.delete("/sales-offers/:id", AdminSubscriptionController.deleteSalesOffer);
+router.put("/sales-offers/:id/toggle", AdminSubscriptionController.toggleSalesOffer);
+
 export default router;
