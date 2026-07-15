@@ -2,11 +2,13 @@ import { Link } from "react-router-dom";
 import { useState } from "react";
 import PropTypes from "prop-types";
 import { addBookmark, removeBookmark } from "@/services/freelancerToolsApi";
+import { useCurrency } from "@/context/CurrencyContext";
 import "./ProjectCard1.css";
 
 export default function ProjectCard1({ data, detailsBasePath = "/project-single" }) {
   const [isSaved, setIsSaved] = useState(Boolean(data?.saved || data?.is_bookmarked));
   const [showMore, setShowMore] = useState(false);
+  const { format } = useCurrency();
 
   const handleSaveToggle = async (e) => {
     e.preventDefault();
@@ -39,7 +41,7 @@ export default function ProjectCard1({ data, detailsBasePath = "/project-single"
     return Number.isFinite(parsed) ? parsed : 0;
   };
 
-  const formatCurrency = (value) => `$${toNumber(value).toLocaleString()}`;
+  const formatCurrency = (value) => format(toNumber(value));
 
   const minPrice = toNumber(data?.price?.min);
   const maxPrice = toNumber(data?.price?.max);

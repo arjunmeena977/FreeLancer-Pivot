@@ -3,7 +3,7 @@ import { ClientController, ClientAnalyticsController } from "../controllers/clie
 import { ProjectReactionController } from "../controllers/freelancer.controller.js";
 import { NotificationController } from "../controllers/notification.controller.js";
 import { EscrowController } from "../controllers/escrow.controller.js";
-import { upload } from "../config/multer.config.js";
+import { upload, messageAttachmentUpload } from "../config/multer.config.js";
 import { authenticateToken } from "../middlewares/auth.middleware.js";
 
 const clientRouter = express.Router();
@@ -20,6 +20,7 @@ clientRouter.put("/profile", ClientController.updateProfile);
 clientRouter.get("/freelancers/browse", ClientController.browseFreelancers);
 
 // Project routes
+clientRouter.post("/projects/upload-attachments", messageAttachmentUpload.array("attachments", 10), ClientController.uploadProjectAttachments);
 clientRouter.post("/projects", ClientController.createProject);
 clientRouter.get("/projects", ClientController.getMyProjects);
 clientRouter.get("/projects/:id", ClientController.getProjectById);

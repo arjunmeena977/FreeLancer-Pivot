@@ -6,6 +6,7 @@ import {
   cancelSubscription,
   getActiveSubscriptionSale,
 } from '@/services/freelancerApi';
+import { useCurrency } from '@/context/CurrencyContext';
 
 // Plan badge colours consistent with brand palette
 const PLAN_COLORS = {
@@ -143,6 +144,7 @@ function BidStatsWidget({ currentSub }) {
 }
 
 export default function SubscriptionsSection() {
+  const { currency, symbol, rate, format } = useCurrency();
   const [currentSub, setCurrentSub]     = useState(null);
   const [plans, setPlans]               = useState([]);
   const [activeSale, setActiveSale]     = useState(null);
@@ -197,7 +199,7 @@ export default function SubscriptionsSection() {
     setActionPlan(plan.plan_type);
     try {
       // Redirect to Stripe checkout
-      const { url } = await purchaseSubscription(plan.plan_id, 'monthly');
+      const { url } = await purchaseSubscription(plan.plan_id, 'monthly', currency);
       
       if (url) {
         // Redirect to Stripe Checkout
@@ -432,15 +434,15 @@ export default function SubscriptionsSection() {
                     {isDiscounted ? (
                       <>
                         <span style={{ textDecoration: 'line-through', color: '#6c757d', fontSize: '1.2rem', marginRight: '8px' }}>
-                          ${originalPrice}
+                          {format(originalPrice)}
                         </span>
                         <span style={{ fontSize: '2rem', fontWeight: 700, color: colors.badge }}>
-                          ${planPrice}
+                          {format(planPrice)}
                         </span>
                       </>
                     ) : (
                       <span style={{ fontSize: '2rem', fontWeight: 700, color: colors.badge }}>
-                        {planPrice === 0 ? 'Free' : `$${planPrice}`}
+                        {planPrice === 0 ? 'Free' : format(planPrice)}
                       </span>
                     )}
                     {planPrice > 0 && <span className="text-muted" style={{ fontSize: '0.85rem' }}> / month</span>}

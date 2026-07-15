@@ -57,7 +57,7 @@ export class SubscriptionPaymentController {
    */
   static async purchaseSubscription(req, res) {
     try {
-      const { planId, billingCycle = 'monthly' } = req.body;
+      const { planId, billingCycle = 'monthly', currency } = req.body;
       const userId = req.user.id;
       const userEmail = req.user.user_email;
       const userName = req.user.user_name || req.user.first_name || req.user.user_email;
@@ -140,6 +140,7 @@ export class SubscriptionPaymentController {
         successUrl: `${frontendUrl}/freelancer/subscription/success?session_id={CHECKOUT_SESSION_ID}`,
         cancelUrl: `${frontendUrl}/freelancer/subscriptions`,
         customerId: customer.id,
+        currency: currency,
         metadata: {
           user_id: userId,
           plan_id: planId,

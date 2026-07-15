@@ -330,10 +330,10 @@ export const getHeldTransactions = async () => {
   return response.data;
 };
 
-export const addWalletFunds = async (amount) => {
+export const addWalletFunds = async (amount, currency = 'USD') => {
   const response = await axios.post(
     `${import.meta.env.VITE_API_BASE_URL || 'https://Freeio.com/api'}/payments/wallet/checkout`,
-    { amount },
+    { amount, currency },
     createAuthHeaders()
   );
   return response.data.data; // { url, sessionId }
@@ -376,10 +376,10 @@ export const getSubscriptionPlans = async () => {
 };
 
 // New Stripe payment flow for purchasing subscriptions
-export const purchaseSubscription = async (planId, billingCycle = 'monthly') => {
+export const purchaseSubscription = async (planId, billingCycle = 'monthly', currency = 'USD') => {
   const response = await axios.post(
     `${API_BASE_URL}/subscriptions/purchase`,
-    { planId, billingCycle },
+    { planId, billingCycle, currency },
     createAuthHeaders()
   );
   return response.data.data; // Returns { sessionId, url, plan, billingCycle, price }

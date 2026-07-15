@@ -58,23 +58,47 @@ export class StripeService {
     successUrl,
     cancelUrl,
     customerId,
+    currency = 'usd',
     metadata = {}
   }) {
     this.checkStripeConfigured();
 
     try {
+      const selectedCurrency = String(currency).toLowerCase();
+      let unitAmount = Math.round(priceAmount * 100);
+      let finalPriceAmount = priceAmount;
+
+      if (selectedCurrency === 'inr') {
+        let exchangeRate = 83.5;
+        try {
+          const res = await fetch('https://open.er-api.com/v6/latest/USD');
+          if (res.ok) {
+            const data = await res.json();
+            if (data?.rates?.INR) {
+              exchangeRate = Number(data.rates.INR);
+            }
+          }
+        } catch (err) {
+          console.warn('Failed to fetch live conversion rate on backend, using fallback:', err);
+        }
+        finalPriceAmount = priceAmount * exchangeRate;
+        unitAmount = Math.round(finalPriceAmount * 100);
+        metadata.exchange_rate = exchangeRate.toString();
+        metadata.original_price_usd = priceAmount.toString();
+      }
+
       const session = await stripe.checkout.sessions.create({
         mode: 'payment', // One-time payment for subscription
         payment_method_types: ['card'],
         line_items: [
           {
             price_data: {
-              currency: 'usd',
+              currency: selectedCurrency,
               product_data: {
                 name: planName,
                 description: `${billingCycle} subscription to ${planName}`,
               },
-              unit_amount: Math.round(priceAmount * 100), // Convert to cents
+              unit_amount: unitAmount,
             },
             quantity: 1,
           },
@@ -86,7 +110,8 @@ export class StripeService {
           ...metadata,
           integration: 'freeio_subscription',
           plan_name: planName,
-          billing_cycle: billingCycle
+          billing_cycle: billingCycle,
+          currency: selectedCurrency,
         },
       });
 

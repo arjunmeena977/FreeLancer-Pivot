@@ -3,6 +3,7 @@ import toggleStore from "@/store/toggleStore";
 import { API } from "@/Common/ServerAPI";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
+import { useCurrency } from "@/context/CurrencyContext";
 import {
   getWallet,
   getNotifications as getFreelancerNotifications,
@@ -22,6 +23,7 @@ export default function DashboardHeader() {
   const toggle = toggleStore((state) => state.dashboardSlidebarToggleHandler);
   const navigate = useNavigate();
   const { user, logout } = useAuth();
+  const { currency, symbol, format, setCurrency } = useCurrency();
 
   const [walletBalance, setWalletBalance] = useState(null);
   const [walletCurrency, setWalletCurrency] = useState("USD");
@@ -349,17 +351,8 @@ export default function DashboardHeader() {
     if (walletBalance === null || walletBalance === undefined || Number.isNaN(Number(walletBalance))) {
       return "--";
     }
-
-    try {
-      return new Intl.NumberFormat("en-US", {
-        style: "currency",
-        currency: walletCurrency || "USD",
-        maximumFractionDigits: 2,
-      }).format(Number(walletBalance));
-    } catch {
-      return `$${Number(walletBalance).toFixed(2)}`;
-    }
-  }, [walletBalance, walletCurrency, walletLoading]);
+    return format(walletBalance);
+  }, [walletBalance, walletLoading, format]);
 
   useEffect(() => {
     let isMounted = true;
@@ -562,7 +555,7 @@ export default function DashboardHeader() {
                             </div>
                             <div className="wallet-info-item">
                               <span className="label">Pending Clearance</span>
-                              <span className="value">$0.00</span>
+                              <span className="value">{format(0)}</span>
                             </div>
                             <div className="wallet-info-item">
                               <span className="label">Total Earnings</span>
@@ -724,6 +717,44 @@ export default function DashboardHeader() {
                           </Link>
                         </div>
                       </div>
+                    </li>
+
+                    {/* Currency Selector */}
+                    <li className="d-none d-sm-block dropdown me-2">
+                      <a
+                        className="text-center icon-hover d-flex align-items-center justify-content-center bg-transparent border-0"
+                        style={{ gap: "6px", cursor: "pointer", textDecoration: "none", height: "40px", padding: "0 12px", borderRadius: "8px" }}
+                        data-bs-toggle="dropdown"
+                        href="#"
+                      >
+                        <span className="text-thm2 fz16 fw-semibold">{symbol}</span>
+                        <span className="text-thm2 fz14 fw-bold">{currency}</span>
+                        <i className="fal fa-angle-down text-thm2 ms-1" style={{ fontSize: "10px" }} />
+                      </a>
+                      <ul className="dropdown-menu dropdown-menu-end shadow-sm border-0 mt-2" style={{ borderRadius: "12px", minWidth: "140px", padding: "6px 0" }}>
+                        <li>
+                          <button
+                            type="button"
+                            className={`dropdown-item d-flex align-items-center py-2 px-3 ${currency === "USD" ? "active bg-success text-white" : ""}`}
+                            style={{ gap: "10px", cursor: "pointer", border: "none", background: "none", width: "100%", textAlign: "left" }}
+                            onClick={() => setCurrency("USD")}
+                          >
+                            <span className="fw-bold" style={{ width: "20px" }}>$</span>
+                            <span className="fz14">USD ($)</span>
+                          </button>
+                        </li>
+                        <li>
+                          <button
+                            type="button"
+                            className={`dropdown-item d-flex align-items-center py-2 px-3 ${currency === "INR" ? "active bg-success text-white" : ""}`}
+                            style={{ gap: "10px", cursor: "pointer", border: "none", background: "none", width: "100%", textAlign: "left" }}
+                            onClick={() => setCurrency("INR")}
+                          >
+                            <span className="fw-bold" style={{ width: "20px" }}>₹</span>
+                            <span className="fz14">INR (₹)</span>
+                          </button>
+                        </li>
+                      </ul>
                     </li>
 
                     <li className="user_setting">

@@ -1,10 +1,12 @@
 import { useState, useEffect, useCallback } from "react";
 import { getWallet, getTransactions, addWalletFunds } from "@/services/freelancerApi";
+import { useCurrency } from "@/context/CurrencyContext";
 
 const statusColor = { completed: "bg-success", pending: "bg-warning text-dark", failed: "bg-danger", cancelled: "bg-secondary" };
 const typeLabel  = { credit: "Deposit", debit: "Debit", pending: "Pending", hold: "Escrow Hold", release: "Release", refund: "Refund" };
 
 export default function WalletSection() {
+  const { currency, symbol, rate, format } = useCurrency();
   const [wallet, setWallet]           = useState(null);
   const [transactions, setTxs]        = useState([]);
   const [loading, setLoading]         = useState(true);
@@ -48,12 +50,21 @@ export default function WalletSection() {
   const handleAddFunds = async (e) => {
     e.preventDefault();
     const parsed = parseFloat(amount);
-    if (!parsed || parsed < 5)   { setAmountError("Minimum amount is $5.00");   return; }
-    if (parsed > 10000)           { setAmountError("Maximum amount is $10,000"); return; }
+    const minVal = currency === "INR" ? Math.round(5 * rate) : 5;
+    const maxVal = currency === "INR" ? Math.round(10000 * rate) : 10000;
+
+    if (!parsed || parsed < minVal) {
+      setAmountError(`Minimum amount is ${symbol}${minVal.toLocaleString()}`);
+      return;
+    }
+    if (parsed > maxVal) {
+      setAmountError(`Maximum amount is ${symbol}${maxVal.toLocaleString()}`);
+      return;
+    }
     setAmountError("");
     setFunding(true);
     try {
-      const data = await addWalletFunds(parsed);
+      const data = await addWalletFunds(parsed, currency);
       if (data?.url) window.location.href = data.url;
       else showToast("error", "Could not start payment session.");
     } catch (err) {
@@ -63,7 +74,7 @@ export default function WalletSection() {
     }
   };
 
-  const fmt = (n) => `$${parseFloat(n || 0).toFixed(2)}`;
+  const fmt = (n) => format(n);
 
   if (loading) {
     return (
@@ -178,26 +189,28 @@ export default function WalletSection() {
             </div>
             <form onSubmit={handleAddFunds}>
               <div style={{ padding: "20px" }}>
-                <label className="form-label fw-semibold">Amount (USD)</label>
+                <label className="form-label fw-semibold">Amount ({currency})</label>
                 <div style={{ display: "flex", alignItems: "stretch", borderRadius: "4px", overflow: "hidden", border: "1px solid #dee2e6" }}>
-                  <span style={{ display: "flex", alignItems: "center", padding: "8px 12px", background: "#f8f9fa", color: "#495057", fontWeight: "500", minWidth: "44px", justifyContent: "center", borderRight: "1px solid #dee2e6" }}>$</span>
+                  <span style={{ display: "flex", alignItems: "center", padding: "8px 12px", background: "#f8f9fa", color: "#495057", fontWeight: "500", minWidth: "44px", justifyContent: "center", borderRight: "1px solid #dee2e6" }}>{symbol}</span>
                   <input
                     type="number"
-                    min="5"
-                    max="10000"
+                    min={currency === "INR" ? Math.round(5 * rate) : 5}
+                    max={currency === "INR" ? Math.round(10000 * rate) : 10000}
                     step="0.01"
                     inputMode="decimal"
                     pattern="^\d*(\.\d{0,2})?$"
                     className={`form-control${amountError ? " is-invalid" : ""}`}
                     style={{ flex: 1, border: "none", padding: "10px 12px", fontSize: "16px" }}
-                    placeholder="50.00"
+                    placeholder={currency === "INR" ? "500.00" : "50.00"}
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
                     autoFocus
                   />
                 </div>
                 {amountError && <div style={{ color: "#dc3545", fontSize: "0.875rem", marginTop: "0.5rem" }}>{amountError}</div>}
-                <small style={{ display: "block", color: "#6c757d", marginTop: "0.5rem" }}>Min $5 · Max $10,000. You will be redirected to Stripe to complete payment.</small>
+                <small style={{ display: "block", color: "#6c757d", marginTop: "0.5rem" }}>
+                  Min {symbol}{(currency === "INR" ? Math.round(5 * rate) : 5).toLocaleString()} · Max {symbol}{(currency === "INR" ? Math.round(10000 * rate) : 10000).toLocaleString()}. You will be redirected to Stripe to complete payment.
+                </small>
               </div>
               <div style={{ padding: "14px 20px", borderTop: "1px solid #e9ecef", display: "flex", justifyContent: "flex-end", gap: 10 }}>
                 <button type="button" className="btn btn-secondary" onClick={closeModal} disabled={funding}>Cancel</button>

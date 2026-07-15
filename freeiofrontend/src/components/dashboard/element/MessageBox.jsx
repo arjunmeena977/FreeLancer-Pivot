@@ -1,4 +1,6 @@
-import { useMemo, useRef } from "react";
+import { useMemo, useRef, useState } from "react";
+import { useFilePicker } from "@/hooks/useFilePicker";
+import FilePickerDemoModal from "./FilePickerDemoModal";
 
 export default function MessageBox({
   selectedConversation,
@@ -16,6 +18,27 @@ export default function MessageBox({
   messagesEndRef,
 }) {
   const fileInputRef = useRef(null);
+  const [showUploadMenu, setShowUploadMenu] = useState(false);
+  const [uploadError, setUploadError] = useState(null);
+
+  const {
+    loading: pickerLoading,
+    pickFromGoogleDrive,
+    pickFromDropbox,
+    showDemoModal,
+    setShowDemoModal,
+    demoType,
+    handleSelectDemoFile,
+  } = useFilePicker({
+    onFilesSelected: (files) => {
+      onFilesSelected?.(files);
+    },
+    onError: (err) => {
+      setUploadError(err);
+      setTimeout(() => setUploadError(null), 5000);
+    },
+  });
+
   const otherName = selectedConversation?.other_user_name || "Conversation";
   const otherAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(otherName)}&size=48&background=1d78d3&color=fff&bold=true`;
   const apiBase = import.meta.env.VITE_API_BASE_URL || "";
@@ -233,15 +256,15 @@ export default function MessageBox({
                 <button
                   type="button"
                   className="btn"
-                  onClick={() => fileInputRef.current?.click()}
-                  disabled={sending || !selectedConversation}
+                  onClick={() => setShowUploadMenu(!showUploadMenu)}
+                  disabled={sending || pickerLoading || !selectedConversation}
                   title="Attach file"
                   style={{
                     position: "absolute",
                     left: 8,
                     top: "50%",
                     transform: "translateY(-50%)",
-                    zIndex: 2,
+                    zIndex: 10,
                     padding: 0,
                     width: 30,
                     height: 30,
@@ -250,31 +273,129 @@ export default function MessageBox({
                     justifyContent: "center",
                   }}
                 >
-                  <i className="fal fa-paperclip" style={{ fontSize: 18, color: "#1d78d3" }} />
+                  {pickerLoading ? (
+                    <span className="spinner-border spinner-border-sm text-primary" style={{ width: 16, height: 16 }} />
+                  ) : (
+                    <i className="fal fa-paperclip" style={{ fontSize: 18, color: "#1d78d3" }} />
+                  )}
                 </button>
+
+                {/* File Upload Popover Menu */}
+                {showUploadMenu && (
+                  <>
+                    <div
+                      style={{
+                        position: "fixed",
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        zIndex: 9,
+                      }}
+                      onClick={() => setShowUploadMenu(false)}
+                    />
+                    
+                    <div
+                      style={{
+                        position: "absolute",
+                        bottom: "100%",
+                        left: 8,
+                        marginBottom: 10,
+                        width: 220,
+                        background: "rgba(255, 255, 255, 0.95)",
+                        backdropFilter: "blur(8px)",
+                        border: "1px solid rgba(226, 232, 240, 0.8)",
+                        borderRadius: "12px",
+                        boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)",
+                        padding: "8px 0",
+                        zIndex: 10,
+                        animation: "fadeInUp 0.2s cubic-bezier(0.16, 1, 0.3, 1)",
+                      }}
+                    >
+                      <button
+                        type="button"
+                        className="dropdown-item d-flex align-items-center py-2 px-3 text-start"
+                        style={{ border: "none", background: "none", width: "100%", gap: 10, cursor: "pointer", transition: "background 0.2s" }}
+                        onClick={() => {
+                          setShowUploadMenu(false);
+                          fileInputRef.current?.click();
+                        }}
+                      >
+                        <i className="fal fa-laptop text-secondary" style={{ fontSize: 16, width: 20 }} />
+                        <span className="fz14 text-dark">Local Computer</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        className="dropdown-item d-flex align-items-center py-2 px-3 text-start"
+                        style={{ border: "none", background: "none", width: "100%", gap: 10, cursor: "pointer", transition: "background 0.2s" }}
+                        onClick={() => {
+                          setShowUploadMenu(false);
+                          pickFromGoogleDrive();
+                        }}
+                      >
+                        <i className="fab fa-google-drive" style={{ fontSize: 16, width: 20, color: "#34a853" }} />
+                        <span className="fz14 text-dark">Google Drive</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        className="dropdown-item d-flex align-items-center py-2 px-3 text-start"
+                        style={{ border: "none", background: "none", width: "100%", gap: 10, cursor: "pointer", transition: "background 0.2s" }}
+                        onClick={() => {
+                          setShowUploadMenu(false);
+                          pickFromDropbox();
+                        }}
+                      >
+                        <i className="fab fa-dropbox" style={{ fontSize: 16, width: 20, color: "#0061ff" }} />
+                        <span className="fz14 text-dark">Dropbox</span>
+                      </button>
+                    </div>
+                  </>
+                )}
+
                 <input
                   className="form-control"
                   type="search"
                   placeholder="Type a Message"
                   value={newMessage}
                   onChange={onInputChange}
-                  disabled={sending || !selectedConversation}
+                  disabled={sending || pickerLoading || !selectedConversation}
                   style={{ paddingLeft: 48 }}
                 />
               </div>
               <button
                 type="submit"
                 className="btn ud-btn btn-thm"
-                disabled={sending || !canSend || !selectedConversation}
+                disabled={sending || pickerLoading || !canSend || !selectedConversation}
                 style={{ marginLeft: 10 }}
               >
                 {sending ? "Sending..." : "Send Message"}
                 <i className="fal fa-arrow-right-long" />
               </button>
             </form>
+
+            {uploadError && (
+              <div className="px-3 py-1 text-danger small" style={{ zIndex: 1 }}>
+                <i className="fal fa-exclamation-circle me-1" /> {uploadError}
+              </div>
+            )}
+            {pickerLoading && (
+              <div className="px-3 py-1 text-primary small d-flex align-items-center" style={{ gap: 8, zIndex: 1 }}>
+                <span className="spinner-border spinner-border-sm" role="status" style={{ width: 12, height: 12 }} />
+                <span>Downloading file...</span>
+              </div>
+            )}
           </div>
         </div>
       </div>
+
+      <FilePickerDemoModal
+        isOpen={showDemoModal}
+        onClose={() => setShowDemoModal(false)}
+        type={demoType}
+        onSelect={handleSelectDemoFile}
+      />
     </>
   );
 }

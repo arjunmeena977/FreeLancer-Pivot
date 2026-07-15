@@ -115,7 +115,8 @@ export class ClientController {
                 featured,
                 urgent,
                 sealed,
-                freelancerId
+                freelancerId,
+                attachments
             } = req.body;
 
             // Validation
@@ -188,7 +189,7 @@ export class ClientController {
                 project_duration: duration,
                 deadline: new Date(deadline),
                 status: 'open',
-                attachments: [],
+                attachments: Array.isArray(attachments) ? attachments : [],
                 slug: await generateUniqueSlug({ table: 'projects', value: title }),
                 meta_title: buildMetaTitle(title),
                 meta_description: buildMetaDescription(description),
@@ -213,6 +214,33 @@ export class ClientController {
             res.status(500).json({ success: false, error: error.message });
         }
     }
+
+    /**
+     * Upload attachments for a project
+     * POST /api/client/projects/upload-attachments
+     */
+    static async uploadProjectAttachments(req, res) {
+        try {
+            if (!req.files || req.files.length === 0) {
+                return res.status(400).json({ success: false, error: "No files uploaded" });
+            }
+            
+            const uploadedFiles = req.files.map(file => {
+                const normalizedPath = file.path.replace(/\\/g, '/');
+                return `/${normalizedPath}`;
+            });
+
+            res.status(200).json({
+                success: true,
+                message: "Files uploaded successfully",
+                data: uploadedFiles
+            });
+        } catch (error) {
+            console.error("[ClientController.uploadProjectAttachments]:", error);
+            res.status(500).json({ success: false, error: error.message });
+        }
+    }
+
 
     // Get all projects posted by this client
     static async getMyProjects(req, res) {

@@ -238,41 +238,79 @@ export class PaymentController {
     }
   }
 
+  static async getExchangeRate() {
+    let exchangeRate = 83.5;
+    try {
+      const res = await fetch('https://open.er-api.com/v6/latest/USD');
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.rates?.INR) {
+          exchangeRate = Number(data.rates.INR);
+        }
+      }
+    } catch (err) {
+      console.warn('Failed to fetch live conversion rate on backend, using fallback:', err);
+    }
+    return exchangeRate;
+  }
+
   /**
    * Create Stripe Checkout session for wallet top-up
    * POST /api/payments/wallet/checkout
    */
   static async createWalletCheckoutSession(req, res) {
     try {
-      const { amount } = req.body;
+      const { amount, currency } = req.body;
       const userId = req.user.id;
       const userEmail = req.user.user_email;
       const userName = req.user.user_name || req.user.first_name || userEmail;
 
-      const parsedAmount = parseFloat(amount);
-      if (!parsedAmount || parsedAmount < 5) {
-        return res.status(StatusCodes.BAD_REQUEST).json({ success: false, message: 'Minimum deposit is $5.00' });
-      }
-      if (parsedAmount > 10000) {
-        return res.status(StatusCodes.BAD_REQUEST).json({ success: false, message: 'Maximum deposit is $10,000' });
+      const selectedCurrency = (currency || 'USD').toUpperCase();
+      let exchangeRate = 1.0;
+      if (selectedCurrency === 'INR') {
+        exchangeRate = await PaymentController.getExchangeRate();
       }
 
+      const parsedAmount = parseFloat(amount);
+      const minDeposit = selectedCurrency === 'INR' ? Math.round(5 * exchangeRate) : 5;
+      const maxDeposit = selectedCurrency === 'INR' ? Math.round(10000 * exchangeRate) : 10000;
+      const symbol = selectedCurrency === 'INR' ? '₹' : '$';
+
+      if (!parsedAmount || parsedAmount < minDeposit) {
+        return res.status(StatusCodes.BAD_REQUEST).json({
+          success: false,
+          message: `Minimum deposit is ${symbol}${minDeposit.toLocaleString()}`
+        });
+      }
+      if (parsedAmount > maxDeposit) {
+        return res.status(StatusCodes.BAD_REQUEST).json({
+          success: false,
+          message: `Maximum deposit is ${symbol}${maxDeposit.toLocaleString()}`
+        });
+      }
+
+      const usdAmount = selectedCurrency === 'INR' ? (parsedAmount / exchangeRate) : parsedAmount;
       const wallet = await WalletRepo.getOrCreate(userId);
       const customer = await StripeService.createCustomer(userEmail, userName, { user_id: userId });
       const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
 
       const session = await StripeService.createCheckoutSession({
-        priceAmount: parsedAmount,
-        planName: `Wallet Top-up — $${parsedAmount.toFixed(2)}`,
+        priceAmount: usdAmount,
+        planName: selectedCurrency === 'INR'
+          ? `Wallet Top-up — ₹${parsedAmount.toFixed(2)}`
+          : `Wallet Top-up — $${parsedAmount.toFixed(2)}`,
         billingCycle: 'one-time',
         successUrl: `${frontendUrl}/freelancer/wallet/success?session_id={CHECKOUT_SESSION_ID}`,
         cancelUrl: `${frontendUrl}/freelancer/wallet`,
         customerId: customer.id,
+        currency: selectedCurrency,
         metadata: {
           user_id: userId,
           wallet_id: wallet.wallet_id,
           type: 'wallet_topup',
-          amount: parsedAmount.toString(),
+          amount: usdAmount.toString(),
+          original_currency: selectedCurrency,
+          original_amount: parsedAmount.toString(),
         },
       });
 
@@ -280,9 +318,11 @@ export class PaymentController {
       await TransactionRepo.create({
         wallet_id: wallet.wallet_id,
         type: 'credit',
-        amount: parsedAmount,
+        amount: usdAmount,
         status: 'pending',
-        description: `Wallet top-up via Stripe — $${parsedAmount.toFixed(2)}`,
+        description: selectedCurrency === 'INR'
+          ? `Wallet top-up via Stripe — ₹${parsedAmount.toFixed(2)} ($${usdAmount.toFixed(2)} USD)`
+          : `Wallet top-up via Stripe — $${parsedAmount.toFixed(2)}`,
         reference_id: session.sessionId,
       });
 
