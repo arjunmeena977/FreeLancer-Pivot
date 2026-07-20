@@ -51,6 +51,7 @@ import subscriptionPaymentRouter from "./routers/subscription-payment.router.js"
 import servicesRouter from "./routers/services.router.js";
 import shopRouter from "./routers/shop.router.js";
 import toolsRouter from "./routers/tools.router.js";
+import cloudDriveRouter from "./routers/cloudDrive.router.js";
 import { PublicController } from "./controllers/public.controller.js";
 import { configurePassport } from "./config/passport.js";
 import { initializeSocketIO } from "./services/socket.service.js";
@@ -138,6 +139,7 @@ app.use("/api/subscriptions", subscriptionPaymentRouter);
 app.use("/api/services", servicesRouter);
 app.use("/api/shop", shopRouter);
 app.use("/api/tools", toolsRouter);
+app.use("/api/cloud-drive", cloudDriveRouter);
 app.get("/sitemap.xml", PublicController.getSitemapXml);
 app.get("/robots.txt", PublicController.getRobotsTxt);
 

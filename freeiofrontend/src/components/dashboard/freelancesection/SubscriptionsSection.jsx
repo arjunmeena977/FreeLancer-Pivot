@@ -8,22 +8,116 @@ import {
 } from '@/services/freelancerApi';
 import { useCurrency } from '@/context/CurrencyContext';
 
-// Plan badge colours consistent with brand palette
-const PLAN_COLORS = {
-  free:      { bg: '#f0f4ff', border: '#c8d8ff', badge: '#6b7cff' },
-  starter:   { bg: '#f0fff4', border: '#b9f3cc', badge: '#28a745' },
-  pro:       { bg: '#fff8e1', border: '#ffe082', badge: '#f5a623' },
-  elite:     { bg: '#fce4ff', border: '#e1b0ff', badge: '#9b51e0' },
-  unlimited: { bg: '#fff0f0', border: '#ffb3b3', badge: '#e53935' },
-};
-
-const FEATURE_LABELS = {
-  priority_listing:    'Priority Listing',
-  featured_bids:       'Featured Bids',
-  quick_support:       'Quick Support',
-  highlight_in_search: 'Highlight in Search',
-  top_ranking:         'Top-tier Ranking',
-  exclusive_badge:     'Exclusive Badge',
+// Freelancer.com style Plan Configuration with Complete Feature Lists
+const PLAN_CONFIG = {
+  free: {
+    displayName: 'Free',
+    hexagonColor: '#0070e0',
+    skills: 10,
+    bids: 10,
+    isPopular: false,
+    features: [
+      { bold: '10', text: ' Bids per month' },
+      { bold: '10', text: ' Skills' },
+      { text: 'Unlock rewards' },
+      { bold: 'Unlimited', text: ' project bookmarks' },
+    ],
+  },
+  starter: {
+    displayName: 'Basic',
+    hexagonColor: '#0070e0',
+    skills: 50,
+    bids: 50,
+    isPopular: false,
+    features: [
+      { bold: '50', text: ' Bids per month' },
+      { bold: '50', text: ' Skills' },
+      { text: 'Unlock rewards' },
+      { bold: 'Unlimited', text: ' project bookmarks' },
+      { text: 'Preferred Freelancer eligible*' },
+      { text: 'Custom cover photo' },
+      { bold: '1', text: ' entry per contest' },
+      { bold: '3', text: ' Free highlighted contest entries / month' },
+      { bold: '12', text: ' Free sealed contest entries / month' },
+      { bold: '5', text: ' Employer followings' },
+    ],
+  },
+  pro: {
+    displayName: 'Plus',
+    hexagonColor: '#0070e0',
+    skills: 80,
+    bids: 100,
+    isPopular: true,
+    trialText: 'Try one month FREE',
+    buttonText: 'Start Free Trial',
+    features: [
+      { bold: '100', text: ' Bids per month' },
+      { bold: '80', text: ' Skills' },
+      { text: 'Client Engagement' },
+      { text: 'Daily withdrawal requests' },
+      { text: 'Unlock rewards' },
+      { bold: 'Unlimited', text: ' project bookmarks' },
+      { text: 'Preferred Freelancer eligible*' },
+      { text: 'Custom cover photo' },
+      { bold: '2', text: ' entries per contest' },
+      { bold: '5', text: ' Free highlighted contest entries / month' },
+      { bold: '25', text: ' Free sealed contest entries / month' },
+      { bold: '10', text: ' Employer followings' },
+      { bold: '5', text: ' External invoices' },
+      { text: 'Project extensions' },
+      { text: 'High value project bidding*' },
+    ],
+  },
+  elite: {
+    displayName: 'Professional',
+    hexagonColor: '#f5a623', // Orange
+    skills: 100,
+    bids: 300,
+    isPopular: false,
+    features: [
+      { bold: '300', text: ' Bids per month' },
+      { bold: '100', text: ' Skills' },
+      { text: 'Client Engagement' },
+      { text: 'Bid Insights' },
+      { text: 'Daily withdrawal requests' },
+      { text: 'Unlock rewards' },
+      { bold: 'Unlimited', text: ' project bookmarks' },
+      { text: 'Preferred Freelancer eligible*' },
+      { text: 'Custom cover photo' },
+      { bold: 'Unlimited', text: ' entries per contest' },
+      { bold: '15', text: ' Free highlighted contest entries / month' },
+      { bold: '75', text: ' Free sealed contest entries / month' },
+      { bold: '20', text: ' Employer followings' },
+      { bold: '15', text: ' External invoices' },
+      { text: 'Project extensions' },
+      { text: 'High value project bidding*' },
+    ],
+  },
+  unlimited: {
+    displayName: 'Premier',
+    hexagonColor: '#d4a017', // Gold/Yellow
+    skills: 400,
+    bids: 1500,
+    isPopular: false,
+    features: [
+      { bold: '1500', text: ' Bids per month' },
+      { bold: '400', text: ' Skills' },
+      { text: 'Client Engagement' },
+      { text: 'Bid Insights' },
+      { text: 'Daily withdrawal requests' },
+      { text: 'Unlock rewards' },
+      { bold: 'Unlimited', text: ' project bookmarks' },
+      { text: 'Preferred Freelancer eligible*' },
+      { text: 'Custom cover photo' },
+      { bold: 'Unlimited', text: ' entries per contest' },
+      { bold: '30', text: ' Free highlighted contest entries / month' },
+      { bold: '150', text: ' Free sealed contest entries / month' },
+      { bold: 'Unlimited', text: ' Employer followings' },
+      { bold: 'Unlimited', text: ' External invoices' },
+      { text: 'Project extensions' },
+      { text: 'High value project bidding*' },
+    ],
+  },
 };
 
 const toNumber = (value, fallback = 0) => {
@@ -32,111 +126,92 @@ const toNumber = (value, fallback = 0) => {
 };
 
 const getPlanPrice = (plan) => toNumber(plan?.price_usd ?? plan?.price, 0);
-const getPlanBids = (plan) => toNumber(plan?.monthly_bids ?? plan?.bid_credits, 0);
 
-function PlanBadge({ planType, planName }) {
-  const colors = PLAN_COLORS[planType] || PLAN_COLORS.free;
+// Hexagonal SVG Icon matching Freelancer logo style
+function PlanHexagonIcon({ color = '#0070e0' }) {
   return (
-    <span
-      style={{
-        display: 'inline-block',
-        backgroundColor: colors.badge,
-        color: '#fff',
-        fontSize: '0.72rem',
-        fontWeight: 700,
-        padding: '2px 10px',
-        borderRadius: 20,
-        letterSpacing: '0.04em',
-        textTransform: 'uppercase',
-      }}
-    >
-      {planName}
-    </span>
+    <svg width="44" height="48" viewBox="0 0 48 54" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ display: 'block', margin: '0 auto' }}>
+      <path
+        d="M24 2L44.7846 14V38L24 50L3.21539 38V14L24 2Z"
+        fill={color}
+      />
+      {/* Origami bird logo inside hexagon */}
+      <path
+        d="M16 20L28 14L24 25L33 22L20 35L22 26L16 20Z"
+        fill="#FFFFFF"
+      />
+    </svg>
   );
 }
 
-function BidCreditBar({ used, total }) {
-  const pct = total > 0 ? Math.min((used / total) * 100, 100) : 0;
-  const color = pct >= 90 ? '#e53935' : pct >= 70 ? '#f5a623' : '#1d78d3';
-  return (
-    <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-        <small className="text-muted">Used this month</small>
-        <small style={{ fontWeight: 600, color }}>{used} / {total}</small>
-      </div>
-      <div style={{ background: '#e9ecef', borderRadius: 8, height: 8 }}>
-        <div style={{ width: `${pct}%`, background: color, borderRadius: 8, height: '100%', transition: 'width 0.4s' }} />
-      </div>
-    </div>
-  );
-}
-
+// Bid Stats Widget for Active Subscriptions
 function BidStatsWidget({ currentSub }) {
   const total     = toNumber(currentSub?.bid_credits ?? currentSub?.monthly_bids, 10);
   const used      = toNumber(currentSub?.used_bid_credits, 0);
   const remaining = Math.max(total - used, 0);
   const pct       = total > 0 ? Math.min((used / total) * 100, 100) : 0;
-  const color     = pct >= 90 ? '#e53935' : pct >= 70 ? '#f5a623' : '#14a800';
+  const color     = pct >= 90 ? '#e53935' : pct >= 70 ? '#f5a623' : '#0070e0';
   const planName  = currentSub?.plan_name || 'Free';
 
   return (
     <div className="row mb-4">
       <div className="col-lg-12">
         <div
-          className="card p-3"
-          style={{ background: '#f5f8ff', border: '1px solid #d3e0ff', borderRadius: 10 }}
+          className="card p-3 shadow-sm"
+          style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: 8 }}
         >
           <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
             <div className="d-flex align-items-center gap-2">
-              <span style={{ fontSize: '1.15rem' }}>🎯</span>
-              <span style={{ fontWeight: 700, fontSize: '0.97rem' }}>Bid Credits</span>
+              <span style={{ fontSize: '1.2rem' }}>🎯</span>
+              <span style={{ fontWeight: 700, fontSize: '0.95rem', color: '#001e00' }}>Bid Credits Summary</span>
               <span
                 style={{
-                  background: '#e8eeff', color: '#1d78d3',
-                  fontWeight: 600, fontSize: '0.75rem',
-                  padding: '2px 10px', borderRadius: 20,
+                  background: '#f0f4ff', color: '#0070e0',
+                  fontWeight: 700, fontSize: '0.75rem',
+                  padding: '3px 12px', borderRadius: 12,
+                  border: '1px solid #cce0ff'
                 }}
               >
-                {planName}
+                {planName} Plan
               </span>
             </div>
             {currentSub?.end_date && (
-              <small className="text-muted">
-                Resets: {new Date(currentSub.end_date).toLocaleDateString()}
+              <small className="text-muted" style={{ fontSize: '0.82rem' }}>
+                Renewal Date: <strong>{new Date(currentSub.end_date).toLocaleDateString()}</strong>
               </small>
             )}
           </div>
 
           <div className="d-flex gap-4 mb-3 flex-wrap">
-            <div style={{ minWidth: 70 }}>
-              <div style={{ fontSize: '1.6rem', fontWeight: 700, color: '#14a800', lineHeight: 1 }}>
+            <div style={{ minWidth: 90 }}>
+              <div style={{ fontSize: '1.5rem', fontWeight: 700, color: '#00875a', lineHeight: 1.2 }}>
                 {remaining.toLocaleString()}
               </div>
-              <small className="text-muted">Remaining</small>
+              <small className="text-muted" style={{ fontSize: '0.8rem' }}>Remaining Bids</small>
             </div>
-            <div style={{ minWidth: 70 }}>
-              <div style={{ fontSize: '1.6rem', fontWeight: 700, color: '#1d78d3', lineHeight: 1 }}>
+            <div style={{ minWidth: 90 }}>
+              <div style={{ fontSize: '1.5rem', fontWeight: 700, color: '#0070e0', lineHeight: 1.2 }}>
                 {total.toLocaleString()}
               </div>
-              <small className="text-muted">Total / Month</small>
+              <small className="text-muted" style={{ fontSize: '0.8rem' }}>Monthly Allowance</small>
             </div>
-            <div style={{ minWidth: 70 }}>
-              <div style={{ fontSize: '1.6rem', fontWeight: 700, color: color, lineHeight: 1 }}>
+            <div style={{ minWidth: 90 }}>
+              <div style={{ fontSize: '1.5rem', fontWeight: 700, color: color, lineHeight: 1.2 }}>
                 {used.toLocaleString()}
               </div>
-              <small className="text-muted">Used</small>
+              <small className="text-muted" style={{ fontSize: '0.8rem' }}>Used Bids</small>
             </div>
           </div>
 
-          <div style={{ background: '#dde6ff', borderRadius: 8, height: 10 }}>
+          <div style={{ background: '#edf2f7', borderRadius: 6, height: 8 }}>
             <div
               style={{
                 width: `${pct}%`, background: color,
-                borderRadius: 8, height: '100%', transition: 'width 0.5s',
+                borderRadius: 6, height: '100%', transition: 'width 0.5s',
               }}
             />
           </div>
-          <small className="text-muted mt-1 d-block">{Math.round(pct)}% used this month</small>
+          <small className="text-muted mt-1 d-block" style={{ fontSize: '0.78rem' }}>{Math.round(pct)}% of monthly bids consumed</small>
         </div>
       </div>
     </div>
@@ -149,9 +224,10 @@ export default function SubscriptionsSection() {
   const [plans, setPlans]               = useState([]);
   const [activeSale, setActiveSale]     = useState(null);
   const [isLoading, setIsLoading]       = useState(true);
-  const [actionPlan, setActionPlan]     = useState(null); // plan_type being upgraded to
+  const [billingCycle, setBillingCycle] = useState('annual'); // 'monthly' | 'annual'
+  const [actionPlan, setActionPlan]     = useState(null);
   const [cancelling, setCancelling]     = useState(false);
-  const [toast, setToast]               = useState(null); // { type: 'success'|'error', msg }
+  const [toast, setToast]               = useState(null);
 
   useEffect(() => { load(); }, []);
 
@@ -182,27 +258,21 @@ export default function SubscriptionsSection() {
   const handleSelect = async (plan) => {
     if (isCurrent(plan)) return;
     const planPrice = getPlanPrice(plan);
-    
-    // Free plan - no payment needed
+
     if (plan.plan_type === 'free' || planPrice === 0) {
-      // If user has a paid subscription, they need to cancel it first
-      if (currentSub) {
+      if (currentSub && currentSub.plan_type !== 'free') {
         showToast('info', 'Please cancel your current subscription first. You will automatically return to the Free plan when it expires.');
         return;
       } else {
-        // User already on free plan (no subscription)
-        showToast('info', 'You are already on the Free plan.');
+        showToast('info', 'You are currently on the Free plan.');
         return;
       }
     }
-    
+
     setActionPlan(plan.plan_type);
     try {
-      // Redirect to Stripe checkout
-      const { url } = await purchaseSubscription(plan.plan_id, 'monthly', currency);
-      
+      const { url } = await purchaseSubscription(plan.plan_id, billingCycle, currency);
       if (url) {
-        // Redirect to Stripe Checkout
         window.location.href = url;
       } else {
         showToast('error', 'Failed to create checkout session');
@@ -228,29 +298,14 @@ export default function SubscriptionsSection() {
     }
   };
 
-  const handleAutoRenew = async (val) => {
-    // TODO: Implement auto-renew toggle endpoint in backend
-    showToast('info', 'Auto-renew settings will be available soon.');
-    /*
-    try {
-      await updateAutoRenew(val);
-      setCurrentSub(prev => ({ ...prev, auto_renew: val }));
-      showToast('success', `Auto-renew ${val ? 'enabled' : 'disabled'}.`);
-    } catch {
-      showToast('error', 'Failed to update auto-renew setting.');
-    }
-    */
-  };
-
   const isCurrent = (plan) => currentSub && currentSub.plan_type === plan.plan_type;
-  const currentPlanType = currentSub ? currentSub.plan_type : 'free';
 
   if (isLoading) {
     return (
       <div className="dashboard__content hover-bgc-color">
-        <div className="row pb40">
+        <div className="row pb30">
           <div className="col-lg-12">
-            <div className="dashboard_title_area"><h2>Subscription &amp; Membership</h2></div>
+            <div className="dashboard_title_area"><h2>Subscriptions &amp; Membership</h2></div>
           </div>
         </div>
         <div className="row">
@@ -264,48 +319,89 @@ export default function SubscriptionsSection() {
     );
   }
 
+  // Ensure plans are sorted in tier order (free, starter, pro, elite, unlimited)
+  const tierOrder = ['free', 'starter', 'pro', 'elite', 'unlimited'];
+  const sortedPlans = [...plans].sort(
+    (a, b) => tierOrder.indexOf(a.plan_type) - tierOrder.indexOf(b.plan_type)
+  );
+
   return (
-    <div className="dashboard__content hover-bgc-color">
-      {/* Toast */}
+    <div className="dashboard__content hover-bgc-color" style={{ fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif' }}>
+      {/* Toast Notification */}
       {toast && (
         <div
-          className={`alert alert-${toast.type === 'success' ? 'success' : 'danger'} alert-dismissible`}
-          style={{ position: 'sticky', top: 80, zIndex: 1050 }}
+          className={`alert alert-${toast.type === 'success' ? 'success' : toast.type === 'info' ? 'info' : 'danger'} alert-dismissible shadow-sm`}
+          style={{ position: 'sticky', top: 80, zIndex: 1050, borderRadius: 8 }}
         >
           {toast.msg}
           <button type="button" className="btn-close" onClick={() => setToast(null)} />
         </div>
       )}
 
-      {/* Header */}
-      <div className="row pb40">
-        <div className="col-lg-12">
-          <div className="dashboard_title_area">
-            <h2>Subscription &amp; Membership</h2>
-            <p className="text-muted">Choose the plan that fits your workflow.</p>
+      {/* Top Header with Billing Toggle */}
+      <div className="d-flex flex-wrap align-items-center justify-content-between pb30 gap-3">
+        <div>
+          <h2 className="fw-bold mb-1" style={{ color: '#0d1216', fontSize: '1.65rem' }}>Membership Plans</h2>
+          <p className="text-muted mb-0" style={{ fontSize: '0.92rem' }}>
+            Upgrade your membership to get more bids, unlock premium skills, and boost your earnings.
+          </p>
+        </div>
+
+        {/* Billing Type Toggle Switch */}
+        <div className="d-flex align-items-center bg-white p-2 rounded-3 border shadow-sm" style={{ gap: 12 }}>
+          <span style={{ fontSize: '0.88rem', fontWeight: 600, color: '#4a5568' }}>Billing Type:</span>
+          <div className="d-flex align-items-center gap-2">
+            <span
+              style={{
+                fontSize: '0.88rem',
+                fontWeight: billingCycle === 'monthly' ? 700 : 500,
+                color: billingCycle === 'monthly' ? '#0070e0' : '#718096',
+                cursor: 'pointer',
+              }}
+              onClick={() => setBillingCycle('monthly')}
+            >
+              Monthly
+            </span>
+            <div className="form-check form-switch mb-0 p-0 d-flex align-items-center">
+              <input
+                className="form-check-input m-0 cursor-pointer"
+                type="checkbox"
+                role="switch"
+                id="billingCycleToggle"
+                checked={billingCycle === 'annual'}
+                onChange={(e) => setBillingCycle(e.target.checked ? 'annual' : 'monthly')}
+                style={{ width: 42, height: 22, cursor: 'pointer' }}
+              />
+            </div>
+            <span
+              style={{
+                fontSize: '0.88rem',
+                fontWeight: billingCycle === 'annual' ? 700 : 500,
+                color: billingCycle === 'annual' ? '#0070e0' : '#718096',
+                cursor: 'pointer',
+              }}
+              onClick={() => setBillingCycle('annual')}
+            >
+              Annual
+            </span>
           </div>
         </div>
       </div>
 
+      {/* Sale / Promotion Banner */}
       {activeSale && (
         <div className="row mb-4">
           <div className="col-lg-12">
             <div 
-              className="alert alert-warning border-0 shadow-sm rounded-4 p-4 d-flex align-items-center justify-content-between flex-wrap gap-3"
-              style={{ background: 'linear-gradient(135deg, #fff9e6 0%, #fff3cd 100%)', borderLeft: '5px solid #ffc107', borderRadius: '12px' }}
+              className="alert border-0 shadow-sm p-3 d-flex align-items-center justify-content-between flex-wrap gap-3"
+              style={{ background: 'linear-gradient(135deg, #e6f4ff 0%, #cce7ff 100%)', borderLeft: '4px solid #0070e0', borderRadius: '8px' }}
             >
               <div>
-                <h5 className="alert-heading fw-bold mb-1" style={{ color: '#856404' }}>
+                <h6 className="fw-bold mb-1" style={{ color: '#004085' }}>
                   🎉 {activeSale.sale_name} is LIVE!
-                </h5>
-                <p className="mb-0 text-dark" style={{ fontSize: '0.92rem' }}>
-                  Enjoy a massive <strong>{parseFloat(activeSale.discount_percent)}% discount</strong> on all premium subscription plans.
-                  {activeSale.condition_type === 'subscriber_count' && activeSale.subscriber_limit && (
-                    <span> Only for the first <strong>{activeSale.subscriber_limit.toLocaleString()}</strong> subscribers!</span>
-                  )}
-                  {activeSale.condition_type === 'date' && activeSale.end_date && (
-                    <span> Offer ends on <strong>{new Date(activeSale.end_date).toLocaleDateString()}</strong>.</span>
-                  )}
+                </h6>
+                <p className="mb-0 text-dark" style={{ fontSize: '0.88rem' }}>
+                  Enjoy a massive <strong>{parseFloat(activeSale.discount_percent)}% discount</strong> on all premium membership plans.
                 </p>
               </div>
             </div>
@@ -313,177 +409,220 @@ export default function SubscriptionsSection() {
         </div>
       )}
 
-      {/* Current plan summary */}
-      {currentSub ? (
+      {/* Current Subscription Status Bar */}
+      {currentSub && (
         <div className="row mb-4">
           <div className="col-lg-12">
             <div
-              className="card p-4"
+              className="card p-3 shadow-sm"
               style={{
-                borderLeft: `4px solid ${PLAN_COLORS[currentSub.plan_type]?.badge || '#1d78d3'}`,
-                background: PLAN_COLORS[currentSub.plan_type]?.bg || '#f8f9fa',
+                borderLeft: '4px solid #0070e0',
+                background: '#f8fafc',
+                borderRadius: 8,
               }}
             >
               <div className="d-flex flex-wrap align-items-center justify-content-between gap-3">
                 <div>
-                  <div className="d-flex align-items-center gap-2 mb-1">
-                    <h5 className="mb-0">Current Plan</h5>
-                    <PlanBadge planType={currentSub.plan_type} planName={currentSub.plan_name} />
-                  </div>
-                  <p className="mb-1 text-muted" style={{ fontSize: '0.9rem' }}>
-                    ${toNumber(currentSub.price ?? currentSub.price_usd).toFixed(2)}/month &nbsp;·&nbsp;
-                    Expires: {new Date(currentSub.end_date).toLocaleDateString()}
-                  </p>
-                  <div style={{ maxWidth: 320 }}>
-                    <BidCreditBar
-                      used={toNumber(currentSub.used_bid_credits)}
-                      total={toNumber(currentSub.bid_credits ?? currentSub.monthly_bids)}
-                    />
-                  </div>
+                  <span className="badge bg-primary mb-1" style={{ fontSize: '0.75rem', fontWeight: 600 }}>Active Subscription</span>
+                  <h5 className="mb-0 fw-bold" style={{ fontSize: '1.1rem' }}>{currentSub.plan_name} Plan</h5>
+                  <small className="text-muted">
+                    Renews/Expires on {new Date(currentSub.end_date).toLocaleDateString()}
+                  </small>
                 </div>
-                <div className="d-flex gap-2 flex-wrap align-items-center">
-                  <div className="form-check form-switch mb-0">
-                    <input
-                      className="form-check-input"
-                      type="checkbox"
-                      id="autoRenewSwitch"
-                      checked={!!currentSub.auto_renew}
-                      onChange={(e) => handleAutoRenew(e.target.checked)}
-                    />
-                    <label className="form-check-label" htmlFor="autoRenewSwitch">Auto-renew</label>
-                  </div>
-                  {currentSub.plan_type !== 'free' && (
-                    <button
-                      className="btn btn-sm btn-outline-danger"
-                      onClick={handleCancel}
-                      disabled={cancelling}
-                    >
-                      {cancelling ? 'Cancelling…' : 'Cancel Plan'}
-                    </button>
-                  )}
-                </div>
+                {currentSub.plan_type !== 'free' && (
+                  <button
+                    className="btn btn-sm btn-outline-danger"
+                    onClick={handleCancel}
+                    disabled={cancelling}
+                    style={{ borderRadius: 6, fontWeight: 600 }}
+                  >
+                    {cancelling ? 'Cancelling…' : 'Cancel Subscription'}
+                  </button>
+                )}
               </div>
-            </div>
-          </div>
-        </div>
-      ) : (
-        <div className="row mb-4">
-          <div className="col-lg-12">
-            <div className="alert alert-info">
-              You are on the <strong>Free</strong> plan (10 bids / month). Upgrade to unlock more bids and features.
             </div>
           </div>
         </div>
       )}
 
-      {/* Bid Credits Widget */}
+      {/* Bid Stats Widget */}
       <BidStatsWidget currentSub={currentSub} />
 
-      {/* Plan cards */}
-      <div className="row g-3 mb-5">
-        {plans.map((plan) => {
-          const colors  = PLAN_COLORS[plan.plan_type] || PLAN_COLORS.free;
+      {/* Membership Plan Cards (Freelancer.com Grid Layout) */}
+      <div className="row g-3 mb-5 align-items-stretch">
+        {sortedPlans.map((plan) => {
+          const cfg = PLAN_CONFIG[plan.plan_type] || PLAN_CONFIG.starter;
           const current = isCurrent(plan);
           const loading = actionPlan === plan.plan_type;
-          const originalPrice = getPlanPrice(plan);
-          let planPrice = originalPrice;
-          let isDiscounted = false;
-          if (activeSale && originalPrice > 0) {
-            const discountFactor = (100 - parseFloat(activeSale.discount_percent)) / 100;
-            planPrice = Math.round(originalPrice * discountFactor * 100) / 100;
-            isDiscounted = true;
+          
+          const rawPrice = getPlanPrice(plan);
+          
+          // Calculate pricing according to billing cycle & sales
+          let monthlyRate = rawPrice;
+          let annualDiscountFactor = 1;
+
+          // Standard Freelancer ~20% annual discount if annual mode is active
+          if (billingCycle === 'annual' && rawPrice > 0) {
+            annualDiscountFactor = 0.8; // 20% savings on annual
           }
-          const monthlyBids = getPlanBids(plan);
+
+          if (activeSale && rawPrice > 0) {
+            const saleFactor = (100 - parseFloat(activeSale.discount_percent)) / 100;
+            annualDiscountFactor *= saleFactor;
+          }
+
+          monthlyRate = Math.round(rawPrice * annualDiscountFactor * 100) / 100;
+          const annualBilled = Math.round(monthlyRate * 12 * 100) / 100;
+          const fullAnnualPrice = Math.round(rawPrice * 12 * 100) / 100;
+          const annualSavings = Math.max(fullAnnualPrice - annualBilled, 0);
+
+          const isPlusFeatured = plan.plan_type === 'pro';
+
           return (
-            <div className="col-sm-6 col-xl-4" key={plan.plan_type}>
+            <div className="col-sm-6 col-lg-4 col-xl" key={plan.plan_type} style={{ minWidth: '230px' }}>
               <div
-                className="card h-100"
+                className="card h-100 d-flex flex-column text-center bg-white"
                 style={{
-                  border: current ? `2px solid ${colors.badge}` : `1px solid ${colors.border}`,
-                  background: current ? colors.bg : '#fff',
-                  transition: 'box-shadow 0.2s',
-                  boxShadow: current
-                    ? `0 0 0 3px ${colors.badge}33, 0 6px 20px rgba(0,0,0,0.1)`
-                    : 'none',
+                  border: isPlusFeatured ? '2px solid #0070e0' : '1px solid #e2e8f0',
+                  borderRadius: 8,
+                  boxShadow: isPlusFeatured ? '0 8px 24px rgba(0, 112, 224, 0.12)' : '0 2px 8px rgba(0,0,0,0.03)',
+                  position: 'relative',
+                  transition: 'transform 0.2s, box-shadow 0.2s',
                 }}
               >
-                {current && (
+                {/* Popular / Current Badge Header */}
+                {current ? (
                   <div
                     style={{
-                      background: colors.badge,
-                      color: '#fff',
-                      textAlign: 'center',
-                      fontSize: '0.7rem',
+                      background: '#00875a',
+                      color: '#ffffff',
+                      fontSize: '0.72rem',
                       fontWeight: 700,
-                      padding: '5px 0',
-                      borderRadius: '4px 4px 0 0',
-                      letterSpacing: '0.08em',
+                      padding: '4px 0',
+                      borderRadius: '6px 6px 0 0',
+                      letterSpacing: '0.05em',
                       textTransform: 'uppercase',
                     }}
                   >
                     ✓ Your Current Plan
                   </div>
-                )}
-                <div className="card-body d-flex flex-column p-4">
-                  <div className="d-flex align-items-center justify-content-between mb-3">
-                    <PlanBadge planType={plan.plan_type} planName={plan.plan_name} />
-                    {current && <span className="badge bg-success">Active</span>}
-                  </div>
-
-                  <div className="mb-3">
-                    {isDiscounted ? (
-                      <>
-                        <span style={{ textDecoration: 'line-through', color: '#6c757d', fontSize: '1.2rem', marginRight: '8px' }}>
-                          {format(originalPrice)}
-                        </span>
-                        <span style={{ fontSize: '2rem', fontWeight: 700, color: colors.badge }}>
-                          {format(planPrice)}
-                        </span>
-                      </>
-                    ) : (
-                      <span style={{ fontSize: '2rem', fontWeight: 700, color: colors.badge }}>
-                        {planPrice === 0 ? 'Free' : format(planPrice)}
-                      </span>
-                    )}
-                    {planPrice > 0 && <span className="text-muted" style={{ fontSize: '0.85rem' }}> / month</span>}
-                  </div>
-
-                  <ul className="list-unstyled mb-4 flex-grow-1" style={{ fontSize: '0.88rem' }}>
-                    <li className="mb-1">
-                      <strong>{monthlyBids.toLocaleString()}</strong> bids / month
-                    </li>
-                    <li className="mb-1 text-muted">{plan.benefits}</li>
-                    {Object.entries(plan.features || {})
-                      .filter(([k]) => k !== 'basic_profile')
-                      .map(([key, val]) => (
-                        <li key={key} className={val ? 'text-dark' : 'text-muted'} style={{ opacity: val ? 1 : 0.45 }}>
-                          {val ? '✓' : '✗'}&nbsp;{FEATURE_LABELS[key] || key}
-                        </li>
-                      ))
-                    }
-                  </ul>
-
-                  <button
-                    className="btn w-100"
-                    style={
-                      current
-                        ? { background: colors.badge, color: '#fff', opacity: 0.75, cursor: 'default' }
-                        : { background: colors.badge, color: '#fff', border: 'none' }
-                    }
-                    disabled={current || loading || !!actionPlan}
-                    onClick={() => handleSelect(plan)}
+                ) : isPlusFeatured ? (
+                  <div
+                    style={{
+                      background: '#0070e0',
+                      color: '#ffffff',
+                      fontSize: '0.72rem',
+                      fontWeight: 700,
+                      padding: '4px 0',
+                      borderRadius: '6px 6px 0 0',
+                      letterSpacing: '0.05em',
+                      textTransform: 'uppercase',
+                    }}
                   >
-                    {loading ? (
-                      <span className="spinner-border spinner-border-sm me-1" role="status" />
-                    ) : null}
-                    {current 
-                      ? 'Current Plan' 
-                      : planPrice === 0 
-                        ? 'Downgrade to Free' 
-                        : activeSale 
-                          ? `Subscribe (${activeSale.sale_name} ${parseFloat(activeSale.discount_percent)}% Off!)` 
-                          : `Select ${plan.plan_name}`}
-                  </button>
+                    Recommended
+                  </div>
+                ) : null}
+
+                <div className="card-body p-4 d-flex flex-column">
+                  {/* Hexagon SVG Icon */}
+                  <div className="mb-3 pt-2">
+                    <PlanHexagonIcon color={cfg.hexagonColor} />
+                  </div>
+
+                  {/* Plan Display Title */}
+                  <h4 className="fw-bold mb-3" style={{ fontSize: '1.25rem', color: '#1e293b' }}>
+                    {cfg.displayName}
+                  </h4>
+
+                  {/* Price Section */}
+                  <div className="mb-3" style={{ minHeight: 74 }}>
+                    {rawPrice === 0 ? (
+                      <div className="d-flex align-items-center justify-content-center" style={{ height: 48 }}>
+                        <span style={{ fontSize: '1.8rem', fontWeight: 800, color: '#1e293b' }}>Free</span>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="d-flex align-items-baseline justify-content-center gap-1">
+                          <span style={{ fontSize: '1.75rem', fontWeight: 800, color: '#1e293b', lineHeight: 1 }}>
+                            {format(monthlyRate)}
+                          </span>
+                          <span style={{ fontSize: '0.85rem', color: '#64748b', fontWeight: 500 }}>
+                            / month
+                          </span>
+                        </div>
+
+                        {/* Subtext: Annual breakdown & Savings Tag */}
+                        {billingCycle === 'annual' ? (
+                          <div className="mt-1">
+                            <div style={{ fontSize: '0.78rem', color: '#64748b' }}>
+                              {format(annualBilled)} billed annually
+                            </div>
+                            {annualSavings > 0 && (
+                              <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#00875a' }}>
+                                You save {format(annualSavings)}
+                              </div>
+                            )}
+                          </div>
+                        ) : (
+                          <div className="mt-1" style={{ fontSize: '0.78rem', color: '#64748b' }}>
+                            Billed monthly
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </div>
+
+                  {/* Action Button & Trial Label */}
+                  <div className="mb-4">
+                    {cfg.trialText && !current && (
+                      <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#00875a', marginBottom: 6 }}>
+                        {cfg.trialText}
+                      </div>
+                    )}
+                    <button
+                      className="btn w-100 py-2 px-3"
+                      style={{
+                        backgroundColor: current
+                          ? '#e2e8f0'
+                          : isPlusFeatured
+                          ? '#00875a' // Vibrant green for free trial button on Plus plan
+                          : '#0070e0', // Freelancer primary blue
+                        color: current ? '#64748b' : '#ffffff',
+                        fontWeight: 700,
+                        fontSize: '0.92rem',
+                        borderRadius: 6,
+                        border: 'none',
+                        transition: 'opacity 0.2s',
+                        boxShadow: current ? 'none' : '0 2px 6px rgba(0,0,0,0.08)',
+                      }}
+                      disabled={current || loading || !!actionPlan}
+                      onClick={() => handleSelect(plan)}
+                    >
+                      {loading ? (
+                        <span className="spinner-border spinner-border-sm me-1" role="status" />
+                      ) : null}
+                      {current
+                        ? 'Current Plan'
+                        : isPlusFeatured
+                        ? cfg.buttonText || 'Start Free Trial'
+                        : 'Upgrade'}
+                    </button>
+                  </div>
+
+                  {/* Complete Feature Checklist */}
+                  <div className="text-start border-top pt-3 flex-grow-1">
+                    <ul className="list-unstyled mb-0" style={{ fontSize: '0.85rem' }}>
+                      {cfg.features.map((feat, idx) => (
+                        <li key={idx} className="mb-2 d-flex align-items-start gap-2" style={{ lineHeight: 1.35 }}>
+                          <span style={{ color: '#0070e0', fontWeight: 900, fontSize: '0.95rem', lineHeight: 1.2, marginTop: 1 }}>✔</span>
+                          <span style={{ color: '#334155' }}>
+                            {feat.bold ? <strong>{feat.bold}</strong> : null}
+                            {feat.text}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
               </div>
             </div>
@@ -491,60 +630,12 @@ export default function SubscriptionsSection() {
         })}
       </div>
 
-      {/* Comparison table */}
+      {/* Footer Info / Guarantee Note */}
       <div className="row">
-        <div className="col-lg-12">
-          <div className="card">
-            <div className="card-body">
-              <h5 className="card-title mb-4">Plan Comparison</h5>
-              <div className="table-responsive">
-                <table className="table table-bordered align-middle text-center" style={{ fontSize: '0.88rem' }}>
-                  <thead className="table-light">
-                    <tr>
-                      <th className="text-start" style={{ minWidth: 180 }}>Feature</th>
-                      {plans.map(p => (
-                        <th key={p.plan_type}>
-                          <PlanBadge planType={p.plan_type} planName={p.plan_name} />
-                          {p.plan_type === currentPlanType && (
-                            <div style={{ fontSize: '0.7rem', color: '#28a745', fontWeight: 600 }}>▲ Active</div>
-                          )}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td className="text-start fw-semibold">Monthly Price (USD)</td>
-                      {plans.map(p => (
-                        <td key={p.plan_type}>{getPlanPrice(p) === 0 ? 'Free' : `$${getPlanPrice(p)}`}</td>
-                      ))}
-                    </tr>
-                    <tr>
-                      <td className="text-start fw-semibold">Monthly Bids</td>
-                      {plans.map(p => <td key={p.plan_type}>{getPlanBids(p).toLocaleString()}</td>)}
-                    </tr>
-                    {Object.keys(FEATURE_LABELS).map(feat => (
-                      <tr key={feat}>
-                        <td className="text-start">{FEATURE_LABELS[feat]}</td>
-                        {plans.map(p => (
-                          <td key={p.plan_type}>
-                            {p.features?.[feat]
-                              ? <span style={{ color: '#28a745', fontWeight: 700 }}>✓</span>
-                              : <span style={{ color: '#ccc' }}>✗</span>
-                            }
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                    <tr>
-                      <td className="text-start fw-semibold">Key Benefit</td>
-                      {plans.map(p => <td key={p.plan_type} style={{ fontSize: '0.8rem' }}>{p.benefits}</td>)}
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
+        <div className="col-lg-12 text-center">
+          <p className="text-muted" style={{ fontSize: '0.84rem' }}>
+            🔒 Cancel or change your subscription plan at any time with no extra fees. Bids reset automatically at the beginning of each billing cycle.
+          </p>
         </div>
       </div>
     </div>
