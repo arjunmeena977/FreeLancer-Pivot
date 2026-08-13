@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   getCurrentSubscription,
   getSubscriptionPlans,
@@ -221,6 +222,7 @@ function BidStatsWidget({ currentSub }) {
 }
 
 export default function SubscriptionsSection() {
+  const { t } = useTranslation();
   const { currency, symbol, rate, format } = useCurrency();
   const [currentSub, setCurrentSub]     = useState(null);
   const [plans, setPlans]               = useState([]);
@@ -636,11 +638,19 @@ export default function SubscriptionsSection() {
       </div>
 
       {/* Footer Info / Guarantee Note */}
-      <div className="row">
+      <div className="row mt-4 pt-3">
         <div className="col-lg-12 text-center">
-          <p className="text-muted" style={{ fontSize: '0.84rem' }}>
-            🔒 Cancel or change your subscription plan at any time with no extra fees. Bids reset automatically at the beginning of each billing cycle.
-          </p>
+          <div
+            className="d-inline-block px-4 py-2 rounded-3 bg-light border border-light-subtle shadow-sm"
+            style={{ fontSize: '0.88rem', color: '#475569', fontWeight: 500 }}
+          >
+            {t
+              ? t(
+                  'banner.cancelNotice',
+                  '🔒 Cancel or change your subscription plan at any time with no extra fees. Bids reset automatically at the beginning of each billing cycle.'
+                )
+              : '🔒 Cancel or change your subscription plan at any time with no extra fees. Bids reset automatically at the beginning of each billing cycle.'}
+          </div>
         </div>
       </div>
     </div>

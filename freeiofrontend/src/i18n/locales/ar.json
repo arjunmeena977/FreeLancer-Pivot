@@ -9,5 +9,26 @@
   "dashboard": { "dashboard": "لوحة التحكم", "overview": "نظرة عامة", "analytics": "التحليلات", "statistics": "الإحصائيات", "totalEarnings": "إجمالي الأرباح", "activeProjects": "المشاريع النشطة", "completedProjects": "المشاريع المكتملة", "pendingProjects": "المشاريع المعلقة" },
   "footer": { "aboutUs": "من نحن", "termsOfService": "شروط الخدمة", "privacyPolicy": "سياسة الخصوصية", "contactUs": "اتصل بنا", "followUs": "تابعنا", "allRightsReserved": "جميع الحقوق محفوظة", "helpSupport": "المساعدة والدعم" },
   "categories": { "allCategories": "جميع الفئات", "digitalMarketing": "التسويق الرقمي", "graphicsDesign": "التصميم الجرافيكي", "videoAnimation": "الفيديو والرسوم المتحركة", "writingTranslation": "الكتابة والترجمة", "musicAudio": "الموسيقى والصوت", "programming": "البرمجة والتكنولوجيا", "business": "الأعمال", "lifestyle": "نمط الحياة" },
-  "languageSelector": { "selectPreferred": "اختر لغتك المفضلة", "chooseLanguage": "اختر لغة معروضة بكتابتها الأصلية وبالعربية", "previousLanguages": "اللغات السابقة", "nextLanguages": "اللغات التالية", "saveToProfile": "حفظ في ملفك الشخصي؟", "saveLanguage": "يمكننا حفظ {language} كلغتك المفضلة", "notNow": "ليس الآن", "saveInProfile": "حفظ في الملف الشخصي" }
+  "languageSelector": { "selectPreferred": "اختر لغتك المفضلة", "chooseLanguage": "اختر لغة معروضة بكتابتها الأصلية وبالعربية", "previousLanguages": "اللغات السابقة", "nextLanguages": "اللغات التالية", "saveToProfile": "حفظ في ملفك الشخصي؟", "saveLanguage": "يمكننا حفظ {language} كلغتك المفضلة", "notNow": "ليس الآن", "saveInProfile": "حفظ في الملف الشخصي" },
+  "banner": {
+    "celebrating": "احتفالاً بأول",
+    "subscribersCount": "١٠,٠٠٠",
+    "subscribersLabel": "مشترك!",
+    "thankYouLine1": "شكراً لكونك جزءاً من رحلتنا.",
+    "thankYouLine2": "إليك عرض شكر حصري لك فقط!",
+    "special": "عرض خاص",
+    "oneTimeOffer": "لمرة واحدة فقط",
+    "discountVal": "٢٥٪",
+    "discountOff": "خصم",
+    "applicablePlans": "على جميع الباقات الشهرية والسنوية",
+    "findFreelancers": "ابحث عن أفضل المستقلين",
+    "postJobs": "انشر الوظائف بسهولة",
+    "collaborate": "تعاون بسلاسة",
+    "secureReliable": "آمن وموثوق",
+    "bottomThankYou": "هذه طريقتنا لقول شكراً لك على دعمك الرائع!",
+    "limitedOffer": "عرض لفترة محدودة",
+    "dontMissOut": "لا تفوت الفرصة!",
+    "upgradeNow": "ترقية الآن ووفّر ٢٥٪",
+    "cancelNotice": "🔒 يمكنك إلغاء أو تغيير خطة الاشتراك الخاصة بك في أي وقت بدون رسوم إضافية. تتجدد العطاءات تلقائيًا في بداية كل دورة فواتير."
+  }
 }

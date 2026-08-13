@@ -1,4 +1,5 @@
-import React, { useEffect, useCallback, useRef } from 'react';
+import { useEffect, useCallback, useRef } from 'react';
+import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 
 /**
@@ -18,6 +19,26 @@ const TranslationObserver = ({ children }) => {
     
     // Comprehensive translation mappings - 200+ patterns
     const patterns = {
+      // Banner Section
+      'CELEBRATING OUR FIRST': t('banner.celebrating'),
+      '10,000': t('banner.subscribersCount'),
+      'Subscribers!': t('banner.subscribersLabel'),
+      'Thank you for being part of our journey.': t('banner.thankYouLine1'),
+      "Here's an exclusive thank-you offer just for YOU!": t('banner.thankYouLine2'),
+      'SPECIAL': t('banner.special'),
+      'ONE-TIME OFFER': t('banner.oneTimeOffer'),
+      '25%': t('banner.discountVal'),
+      'OFF': t('banner.discountOff'),
+      'ON ALL MONTHLY & YEARLY PLANS': t('banner.applicablePlans'),
+      'Find Top Freelancers': t('banner.findFreelancers'),
+      'Post Jobs Easily': t('banner.postJobs'),
+      'Collaborate Seamlessly': t('banner.collaborate'),
+      'Secure & Reliable': t('banner.secureReliable'),
+      'This is our way of saying THANK YOU for your amazing support!': t('banner.bottomThankYou'),
+      'LIMITED TIME OFFER': t('banner.limitedOffer'),
+      "Don't miss out!": t('banner.dontMissOut'),
+      'UPGRADE NOW & SAVE 25%': t('banner.upgradeNow'),
+
       // Navigation - Complete
       'Home': t('nav.home'),
       'Browse Jobs': t('nav.browseJobs'),
@@ -281,7 +302,7 @@ const TranslationObserver = ({ children }) => {
     // Check if text contains special characters that might need translation
     // Handle punctuation-wrapped text
     if (trimmed.includes(':') || trimmed.includes('?') || trimmed.includes('!')) {
-      const cleanText = trimmed.replace(/[:\?!]/g, '').trim();
+      const cleanText = trimmed.replace(/[:?!]/g, '').trim();
       if (patterns[cleanText]) {
         return patterns[cleanText] + trimmed.substring(trimmed.lastIndexOf(cleanText) + cleanText.length);
       }
@@ -356,7 +377,7 @@ const TranslationObserver = ({ children }) => {
 
       const nodes = [];
       let node;
-      while (node = walker.nextNode()) {
+      while ((node = walker.nextNode()) !== null) {
         nodes.push(node);
       }
 
@@ -446,7 +467,7 @@ const TranslationObserver = ({ children }) => {
                 null
               );
               let textNode;
-              while (textNode = walker.nextNode()) {
+              while ((textNode = walker.nextNode()) !== null) {
                 translateNode(textNode);
               }
 
@@ -482,6 +503,10 @@ const TranslationObserver = ({ children }) => {
   }, [translateNode, translateCommonPatterns]);
 
   return <>{children}</>;
+};
+
+TranslationObserver.propTypes = {
+  children: PropTypes.node.isRequired,
 };
 
 export default TranslationObserver;

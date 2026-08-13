@@ -166,7 +166,8 @@
     "bottomThankYou": "This is our way of saying THANK YOU for your amazing support!",
     "limitedOffer": "LIMITED TIME OFFER",
     "dontMissOut": "Don't miss out!",
-    "upgradeNow": "UPGRADE NOW & SAVE 25%"
+    "upgradeNow": "UPGRADE NOW & SAVE 25%",
+    "cancelNotice": "🔒 Cancel or change your subscription plan at any time with no extra fees. Bids reset automatically at the beginning of each billing cycle."
   },
   "cloudStorage": {
     "importHeader": "OR IMPORT FROM CLOUD STORAGE",

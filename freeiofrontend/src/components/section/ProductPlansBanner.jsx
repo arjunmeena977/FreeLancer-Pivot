@@ -53,19 +53,19 @@ export default function ProductPlansBanner({ onUpgradeClick }) {
           transition: background-color 0.2s ease, opacity 0.2s ease;
         }
         .banner-upgrade-hotspot:hover {
-          background-color: rgba(255, 255, 255, 0.15);
+          background-color: rgba(255, 255, 255, 0.12);
         }
       `}</style>
 
       <div className="position-relative">
         <img
-          src="/images/background/product-plans-banner-bg.jpg"
+          src="/images/background/product-plans-banner-bg.jpg?v=4"
           alt="10,000 Subscribers Special Offer - 25% Off On All Monthly & Yearly Plans | FreelancePivot"
           className="banner-img-stage"
           loading="eager"
         />
 
-        {/* Hotspot click target over bottom right button */}
+        {/* Hotspot click target over bottom right upgrade button */}
         <div
           className="banner-upgrade-hotspot"
           onClick={(e) => {
@@ -86,5 +86,4 @@ export default function ProductPlansBanner({ onUpgradeClick }) {
     </div>
   );
 }
-
 

@@ -74,6 +74,18 @@ export default function PriceTable1() {
               </div>
             ))}
           </div>
+
+          {/* Footer Info / Guarantee Note */}
+          <div className="row mt-4 pt-3">
+            <div className="col-lg-12 text-center">
+              <div
+                className="d-inline-block px-4 py-2 rounded-3 bg-light border border-light-subtle shadow-sm"
+                style={{ fontSize: '0.88rem', color: '#475569', fontWeight: 500 }}
+              >
+                🔒 Cancel or change your subscription plan at any time with no extra fees. Bids reset automatically at the beginning of each billing cycle.
+              </div>
+            </div>
+          </div>
         </div>
       </section>
     </>
