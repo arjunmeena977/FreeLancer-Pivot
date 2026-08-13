@@ -7,6 +7,8 @@ import {
   getActiveSubscriptionSale,
 } from '@/services/freelancerApi';
 import { useCurrency } from '@/context/CurrencyContext';
+import ProductPlansBanner from '@/components/section/ProductPlansBanner';
+import CloudStorageImportBar from '@/components/common/CloudStorageImportBar';
 
 // Freelancer.com style Plan Configuration with Complete Feature Lists
 const PLAN_CONFIG = {
@@ -337,6 +339,9 @@ export default function SubscriptionsSection() {
           <button type="button" className="btn-close" onClick={() => setToast(null)} />
         </div>
       )}
+
+      {/* Translatable Product Plans Banner */}
+      <ProductPlansBanner />
 
       {/* Top Header with Billing Toggle */}
       <div className="d-flex flex-wrap align-items-center justify-content-between pb30 gap-3">

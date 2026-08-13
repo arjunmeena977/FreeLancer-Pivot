@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import PropTypes from 'prop-types';
 import {
   initGoogleDrivePicker,
@@ -7,12 +7,18 @@ import {
   parseCloudDriveLink,
 } from '@/services/cloudDriveService';
 
-export default function CloudDrivePickerModal({ isOpen, onClose, onFilesSelected }) {
-  const [activeTab, setActiveTab] = useState('google'); // 'google' | 'dropbox' | 'onedrive' | 'direct'
+export default function CloudDrivePickerModal({ isOpen, onClose, onFilesSelected, initialTab = 'google' }) {
+  const [activeTab, setActiveTab] = useState(initialTab); // 'google' | 'dropbox' | 'onedrive' | 'direct'
   const [directUrl, setDirectUrl] = useState('');
   const [selectedFiles, setSelectedFiles] = useState([]);
   const [errorMsg, setErrorMsg] = useState(null);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (initialTab) {
+      setActiveTab(initialTab);
+    }
+  }, [initialTab, isOpen]);
 
   if (!isOpen) return null;
 

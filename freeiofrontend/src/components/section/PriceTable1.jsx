@@ -2,6 +2,8 @@ import { price1 } from "@/data/project";
 import PriceTableCard1 from "../card/PriceTableCard1";
 import priceStore from "@/store/priceStore";
 import { useLocation } from "react-router-dom";
+import ProductPlansBanner from "@/components/section/ProductPlansBanner";
+import CloudStorageImportBar from "@/components/common/CloudStorageImportBar";
 
 export default function PriceTable1() {
   const togglePlan = priceStore((state) => state.togglePlan);
@@ -29,6 +31,8 @@ export default function PriceTable1() {
         }`}
       >
         <div className="container">
+          <ProductPlansBanner />
+
           <div className="row">
             <div className="col-lg-6 m-auto wow fadeInUp">
               <div className="main-title text-center mb30">

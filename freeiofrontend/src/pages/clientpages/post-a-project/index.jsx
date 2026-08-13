@@ -5,6 +5,7 @@ import MetaComponent from "@/components/common/MetaComponent";
 import { API } from "@/Common/ServerAPI";
 import { useFilePicker } from "@/hooks/useFilePicker";
 import FilePickerDemoModal from "@/components/dashboard/element/FilePickerDemoModal";
+import CloudStorageImportBar from "@/components/common/CloudStorageImportBar";
 
 const metadata = { title: "Freeio - Post a Project" };
 
@@ -1060,7 +1061,6 @@ export default function PostProject() {
 
                         <div className="border rounded p-4 text-center bg-light position-relative">
                           <i className="far fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
-                          <p className="text-muted mb-2">Add files to your project requirements</p>
                           
                           {/* Three-way trigger button */}
                           <div className="d-flex justify-content-center align-items-center position-relative mb-2">
@@ -1161,9 +1161,10 @@ export default function PostProject() {
                             name="attachments_input"
                           />
 
-                          <small className="text-muted d-block mt-2">
-                            Upload any relevant files (images, documents, etc.) up to 10MB each
-                          </small>
+                          {/* Cloud Storage Import Bar (Google Drive, Dropbox, OneDrive) */}
+                          <div className="mt-3 text-start">
+                            <CloudStorageImportBar onFilesSelected={handleFilesSelected} />
+                          </div>
                           
                           {uploadError && (
                             <div className="text-danger small mt-2">

@@ -1,6 +1,5 @@
 const fs = require('fs');
 const pages = ['lists', 'tasklists', 'services', 'feedback', 'project-updates', 'bookmarks', 'prototyper'];
-
 pages.forEach(p => {
   const name = p.split('-').map(w => w[0].toUpperCase() + w.slice(1)).join('');
   const content = `import React from 'react';

@@ -149,5 +149,29 @@
     "saveLanguage": "We can save {language} as your preferred language",
     "notNow": "Not now",
     "saveInProfile": "Save in profile"
+  },
+  "banner": {
+    "celebrating": "CELEBRATING OUR FIRST",
+    "subscribersCount": "10,000",
+    "subscribersLabel": "Subscribers!",
+    "thankYouSubtitle": "Thank you for being part of our journey. Here's an exclusive thank-you offer just for YOU!",
+    "specialOffer": "SPECIAL ONE-TIME OFFER",
+    "discountVal": "25%",
+    "discountOff": "OFF",
+    "applicablePlans": "ON ALL MONTHLY & YEARLY PLANS",
+    "findFreelancers": "Find Top Freelancers",
+    "postJobs": "Post Jobs Easily",
+    "collaborate": "Collaborate Seamlessly",
+    "secureReliable": "Secure & Reliable",
+    "bottomThankYou": "This is our way of saying THANK YOU for your amazing support!",
+    "limitedOffer": "LIMITED TIME OFFER",
+    "dontMissOut": "Don't miss out!",
+    "upgradeNow": "UPGRADE NOW & SAVE 25%"
+  },
+  "cloudStorage": {
+    "importHeader": "OR IMPORT FROM CLOUD STORAGE",
+    "googleDrive": "Google Drive",
+    "dropbox": "Dropbox",
+    "oneDrive": "OneDrive"
   }
 }
