@@ -3,8 +3,6 @@ import ClientDashboardLayout from "@/components/dashboard/ClientDashboardLayout"
 import MobileNavigation2 from "@/components/header/MobileNavigation2";
 import MetaComponent from "@/components/common/MetaComponent";
 import { API } from "@/Common/ServerAPI";
-import { useFilePicker } from "@/hooks/useFilePicker";
-import FilePickerDemoModal from "@/components/dashboard/element/FilePickerDemoModal";
 import CloudStorageImportBar from "@/components/common/CloudStorageImportBar";
 
 const metadata = { title: "Freeio - Post a Project" };
@@ -130,7 +128,7 @@ export default function PostProject() {
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({});
   const fileInputRef = useRef(null);
-  const [showUploadMenu, setShowUploadMenu] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
   const [uploadError, setUploadError] = useState(null);
 
   const handleFilesSelected = (files) => {
@@ -149,23 +147,26 @@ export default function PostProject() {
     }));
   };
 
-  const {
-    loading: pickerLoading,
-    pickFromGoogleDrive,
-    pickFromDropbox,
-    showDemoModal,
-    setShowDemoModal,
-    demoType,
-    handleSelectDemoFile,
-  } = useFilePicker({
-    onFilesSelected: (files) => {
-      handleFilesSelected(files);
-    },
-    onError: (err) => {
-      setUploadError(err);
-      setTimeout(() => setUploadError(null), 5000);
-    },
-  });
+  const handleDragOver = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+    if (e.dataTransfer?.files && e.dataTransfer.files.length > 0) {
+      handleFilesSelected(e.dataTransfer.files);
+    }
+  };
   
   const [project, setProject] = useState({
     title: "",
@@ -1032,7 +1033,7 @@ export default function PostProject() {
 
                       {/* Attachments */}
                       <div className="col-12">
-                        <label className="form-label fw-semibold">Attachments (Optional)</label>
+                        <label className="form-label fw-semibold mb-2">Attachments (Optional)</label>
                         
                         {/* Selected Files List */}
                         {project.attachments.length > 0 && (
@@ -1040,17 +1041,30 @@ export default function PostProject() {
                             {project.attachments.map((file, index) => (
                               <span
                                 key={`${file.name}-${index}`}
-                                className="badge bg-light text-dark d-inline-flex align-items-center"
-                                style={{ border: "1px solid #dbe3ea", gap: 6, padding: "8px 12px" }}
+                                className="badge bg-white text-dark d-inline-flex align-items-center shadow-sm"
+                                style={{
+                                  border: "1px solid #e2e8f0",
+                                  gap: 8,
+                                  padding: "8px 14px",
+                                  borderRadius: "10px",
+                                  fontSize: "0.85rem",
+                                }}
                               >
-                                <i className="fal fa-file" />
-                                <span>{file.name}</span>
+                                <i className="fal fa-file text-success" />
+                                <span className="fw-semibold text-truncate" style={{ maxWidth: 220 }}>
+                                  {file.name}
+                                </span>
+                                {file.size && (
+                                  <span className="text-muted" style={{ fontSize: "0.75rem" }}>
+                                    ({(file.size / 1024).toFixed(0)} KB)
+                                  </span>
+                                )}
                                 <button
                                   type="button"
-                                  className="btn btn-link p-0 text-danger"
+                                  className="btn btn-link p-0 text-danger ms-1"
                                   onClick={() => handleRemoveAttachment(index)}
                                   aria-label="Remove file"
-                                  style={{ border: "none", background: "none" }}
+                                  style={{ border: "none", background: "none", cursor: "pointer" }}
                                 >
                                   <i className="fal fa-times" />
                                 </button>
@@ -1059,96 +1073,22 @@ export default function PostProject() {
                           </div>
                         )}
 
-                        <div className="border rounded p-4 text-center bg-light position-relative">
-                          <i className="far fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
-                          
-                          {/* Three-way trigger button */}
-                          <div className="d-flex justify-content-center align-items-center position-relative mb-2">
-                            <button
-                              type="button"
-                              className="btn btn-primary px-4 py-2 rounded-pill d-flex align-items-center"
-                              style={{ gap: 8 }}
-                              onClick={() => setShowUploadMenu(!showUploadMenu)}
-                              disabled={pickerLoading}
-                            >
-                              {pickerLoading ? (
-                                <span className="spinner-border spinner-border-sm" style={{ width: 16, height: 16 }} />
-                              ) : (
-                                <i className="fal fa-paperclip" />
-                              )}
-                              <span>Select File Source</span>
-                              <i className="fal fa-angle-down" />
-                            </button>
-
-                            {/* Dropdown menu */}
-                            {showUploadMenu && (
-                              <>
-                                <div
-                                  style={{
-                                    position: "fixed",
-                                    top: 0,
-                                    left: 0,
-                                    right: 0,
-                                    bottom: 0,
-                                    zIndex: 9,
-                                  }}
-                                  onClick={() => setShowUploadMenu(false)}
-                                />
-                                <div
-                                  style={{
-                                    position: "absolute",
-                                    top: "100%",
-                                    marginTop: 8,
-                                    width: 220,
-                                    background: "#ffffff",
-                                    border: "1px solid rgba(226, 232, 240, 0.8)",
-                                    borderRadius: "12px",
-                                    boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.1)",
-                                    padding: "8px 0",
-                                    zIndex: 10,
-                                  }}
-                                >
-                                  <button
-                                    type="button"
-                                    className="dropdown-item d-flex align-items-center py-2 px-3 text-start"
-                                    style={{ border: "none", background: "none", width: "100%", gap: 10, cursor: "pointer" }}
-                                    onClick={() => {
-                                      setShowUploadMenu(false);
-                                      fileInputRef.current?.click();
-                                    }}
-                                  >
-                                    <i className="fal fa-laptop text-secondary" style={{ fontSize: 16, width: 20 }} />
-                                    <span className="fz14 text-dark">Local Computer</span>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    className="dropdown-item d-flex align-items-center py-2 px-3 text-start"
-                                    style={{ border: "none", background: "none", width: "100%", gap: 10, cursor: "pointer" }}
-                                    onClick={() => {
-                                      setShowUploadMenu(false);
-                                      pickFromGoogleDrive();
-                                    }}
-                                  >
-                                    <i className="fab fa-google-drive" style={{ fontSize: 16, width: 20, color: "#34a853" }} />
-                                    <span className="fz14 text-dark">Google Drive</span>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    className="dropdown-item d-flex align-items-center py-2 px-3 text-start"
-                                    style={{ border: "none", background: "none", width: "100%", gap: 10, cursor: "pointer" }}
-                                    onClick={() => {
-                                      setShowUploadMenu(false);
-                                      pickFromDropbox();
-                                    }}
-                                  >
-                                    <i className="fab fa-dropbox" style={{ fontSize: 16, width: 20, color: "#0061ff" }} />
-                                    <span className="fz14 text-dark">Dropbox</span>
-                                  </button>
-                                </div>
-                              </>
-                            )}
-                          </div>
-
+                        {/* Local Drag & Drop Area */}
+                        <div
+                          className="border rounded-4 p-4 text-center mb-3"
+                          style={{
+                            borderColor: isDragging ? "#5bbb7b" : "#cbd5e1",
+                            borderStyle: "dashed",
+                            borderWidth: 2,
+                            backgroundColor: isDragging ? "#f0fdf4" : "#f8fafc",
+                            cursor: "pointer",
+                            transition: "all 0.2s ease-in-out",
+                          }}
+                          onDragOver={handleDragOver}
+                          onDragLeave={handleDragLeave}
+                          onDrop={handleDrop}
+                          onClick={() => fileInputRef.current?.click()}
+                        >
                           <input
                             ref={fileInputRef}
                             type="file"
@@ -1161,23 +1101,37 @@ export default function PostProject() {
                             name="attachments_input"
                           />
 
-                          {/* Cloud Storage Import Bar (Google Drive, Dropbox, OneDrive) */}
-                          <div className="mt-3 text-start">
-                            <CloudStorageImportBar onFilesSelected={handleFilesSelected} />
+                          <div className="d-flex flex-column align-items-center justify-content-center py-2">
+                            <div
+                              className="rounded-circle d-flex align-items-center justify-content-center mb-3"
+                              style={{
+                                width: 54,
+                                height: 54,
+                                background: "#e8f5e9",
+                                color: "#2e7d32",
+                              }}
+                            >
+                              <i className="fal fa-cloud-upload-alt fa-2x" />
+                            </div>
+
+                            <p className="mb-1 text-dark" style={{ fontSize: "0.95rem" }}>
+                              <span className="fw-semibold">Drag &amp; drop files here</span>, or{" "}
+                              <span className="text-success fw-bold text-decoration-underline">Browse Device</span>
+                            </p>
+                            <p className="text-muted small mb-0">
+                              Supports Documents, PDF, Images, Archives (Up to 25MB each)
+                            </p>
                           </div>
-                          
-                          {uploadError && (
-                            <div className="text-danger small mt-2">
-                              <i className="fal fa-exclamation-circle me-1" /> {uploadError}
-                            </div>
-                          )}
-                          {pickerLoading && (
-                            <div className="text-primary small mt-2 d-flex align-items-center justify-content-center" style={{ gap: 8 }}>
-                              <span className="spinner-border spinner-border-sm" role="status" style={{ width: 12, height: 12 }} />
-                              <span>Downloading file...</span>
-                            </div>
-                          )}
                         </div>
+
+                        {/* Cloud Storage Import Bar (Google Drive, Dropbox, OneDrive) */}
+                        <CloudStorageImportBar onFilesSelected={handleFilesSelected} />
+                        
+                        {uploadError && (
+                          <div className="text-danger small mt-2">
+                            <i className="fal fa-exclamation-circle me-1" /> {uploadError}
+                          </div>
+                        )}
                       </div>
                     </div>
 
@@ -1382,13 +1336,6 @@ export default function PostProject() {
 
         </div>
       </ClientDashboardLayout>
-
-      <FilePickerDemoModal
-        isOpen={showDemoModal}
-        onClose={() => setShowDemoModal(false)}
-        type={demoType}
-        onSelect={handleSelectDemoFile}
-      />
     </>
   );
 }

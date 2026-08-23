@@ -9,7 +9,6 @@ import {
 } from '@/services/freelancerApi';
 import { useCurrency } from '@/context/CurrencyContext';
 import ProductPlansBanner from '@/components/section/ProductPlansBanner';
-import CloudStorageImportBar from '@/components/common/CloudStorageImportBar';
 
 // Freelancer.com style Plan Configuration with Complete Feature Lists
 const PLAN_CONFIG = {

@@ -4,9 +4,10 @@
  */
 
 // Dynamic Script Loader Utility
-export const loadScript = (src, id) => {
+export const loadScript = (src, id, attributes = {}) => {
   return new Promise((resolve, reject) => {
-    if (document.getElementById(id)) {
+    const existing = document.getElementById(id);
+    if (existing) {
       resolve(true);
       return;
     }
@@ -15,6 +16,9 @@ export const loadScript = (src, id) => {
     script.id = id;
     script.async = true;
     script.defer = true;
+    Object.keys(attributes).forEach((key) => {
+      script.setAttribute(key, attributes[key]);
+    });
     script.onload = () => resolve(true);
     script.onerror = (err) => reject(new Error(`Failed to load script: ${src}`));
     document.body.appendChild(script);
@@ -24,7 +28,7 @@ export const loadScript = (src, id) => {
 /**
  * 1. GOOGLE DRIVE PICKER SERVICE
  */
-export const initGoogleDrivePicker = async ({ clientId, apiKey, appId, onSelect, onError }) => {
+export const initGoogleDrivePicker = async ({ clientId, apiKey, appId, onSelect, onError, onCancel }) => {
   if (!clientId || !apiKey) {
     throw new Error('Google Client ID and API Key are required. Please configure VITE_GOOGLE_CLIENT_ID and VITE_GOOGLE_API_KEY in .env');
   }
@@ -33,53 +37,77 @@ export const initGoogleDrivePicker = async ({ clientId, apiKey, appId, onSelect,
     await loadScript('https://apis.google.com/js/api.js', 'google-gapi-script');
     await loadScript('https://accounts.google.com/gsi/client', 'google-gis-script');
 
+    if (!window.gapi || !window.google?.accounts?.oauth2) {
+      throw new Error('Google API scripts not loaded properly.');
+    }
+
     window.gapi.load('picker', () => {
-      const tokenClient = window.google.accounts.oauth2.initTokenClient({
-        client_id: clientId,
-        scope: 'https://www.googleapis.com/auth/drive.readonly',
-        callback: (response) => {
-          if (response.error) {
-            console.error('Google OAuth Error:', response);
-            if (onError) onError(response.error);
-            return;
-          }
-          createGooglePicker(response.access_token);
-        },
-      });
-      tokenClient.requestAccessToken({ prompt: 'consent' });
+      try {
+        const tokenClient = window.google.accounts.oauth2.initTokenClient({
+          client_id: clientId,
+          scope: 'https://www.googleapis.com/auth/drive.readonly',
+          callback: (response) => {
+            if (response.error) {
+              console.error('Google OAuth Error:', response);
+              if (response.error === 'access_denied') {
+                if (onCancel) onCancel();
+              } else {
+                if (onError) onError(response.error);
+              }
+              return;
+            }
+            createGooglePicker(response.access_token);
+          },
+          error_callback: (err) => {
+            console.error('Google Token Client Error:', err);
+            if (onCancel) onCancel();
+          },
+        });
+        tokenClient.requestAccessToken({ prompt: 'consent' });
+      } catch (clientErr) {
+        console.error('Error initiating Google token client:', clientErr);
+        if (onError) onError(clientErr.message);
+      }
     });
 
     const createGooglePicker = (accessToken) => {
-      const view = new window.google.picker.DocsView(window.google.picker.ViewId.DOCS)
-        .setMimeTypes('image/png,image/jpeg,image/webp,application/pdf,application/zip,application/vnd.openxmlformats-officedocument.wordprocessingml.document')
-        .setIncludeFolders(true);
+      try {
+        const view = new window.google.picker.DocsView(window.google.picker.ViewId.DOCS)
+          .setMimeTypes('image/png,image/jpeg,image/webp,application/pdf,application/zip,application/vnd.openxmlformats-officedocument.wordprocessingml.document')
+          .setIncludeFolders(true);
 
-      const picker = new window.google.picker.PickerBuilder()
-        .enableFeature(window.google.picker.Feature.NAV_HIDDEN)
-        .enableFeature(window.google.picker.Feature.MULTISELECT_ENABLED)
-        .setAppId(appId || '')
-        .setOAuthToken(accessToken)
-        .addView(view)
-        .addView(new window.google.picker.DocsUploadView())
-        .setDeveloperKey(apiKey)
-        .setCallback((data) => {
-          if (data.action === window.google.picker.Action.PICKED) {
-            const files = data.docs.map((doc) => ({
-              id: doc.id,
-              name: doc.name,
-              url: doc.url,
-              downloadUrl: `https://drive.google.com/uc?export=download&id=${doc.id}`,
-              size: doc.sizeBytes || 0,
-              mimeType: doc.mimeType || 'application/octet-stream',
-              provider: 'google-drive',
-              iconUrl: doc.iconUrl,
-            }));
-            if (onSelect) onSelect(files);
-          }
-        })
-        .build();
+        const picker = new window.google.picker.PickerBuilder()
+          .enableFeature(window.google.picker.Feature.NAV_HIDDEN)
+          .enableFeature(window.google.picker.Feature.MULTISELECT_ENABLED)
+          .setAppId(appId || '')
+          .setOAuthToken(accessToken)
+          .addView(view)
+          .addView(new window.google.picker.DocsUploadView())
+          .setDeveloperKey(apiKey)
+          .setCallback((data) => {
+            if (data.action === window.google.picker.Action.PICKED) {
+              const files = data.docs.map((doc) => ({
+                id: doc.id,
+                name: doc.name,
+                url: doc.url,
+                downloadUrl: `https://drive.google.com/uc?export=download&id=${doc.id}`,
+                size: doc.sizeBytes || 0,
+                mimeType: doc.mimeType || 'application/octet-stream',
+                provider: 'google-drive',
+                iconUrl: doc.iconUrl,
+              }));
+              if (onSelect) onSelect(files);
+            } else if (data.action === window.google.picker.Action.CANCEL) {
+              if (onCancel) onCancel();
+            }
+          })
+          .build();
 
-      picker.setVisible(true);
+        picker.setVisible(true);
+      } catch (pickerErr) {
+        console.error('Error building Google Picker:', pickerErr);
+        if (onError) onError(pickerErr.message);
+      }
     };
   } catch (err) {
     console.error('Google Drive Initialization failed:', err);
@@ -90,22 +118,15 @@ export const initGoogleDrivePicker = async ({ clientId, apiKey, appId, onSelect,
 /**
  * 2. DROPBOX CHOOSER SERVICE
  */
-export const openDropboxChooser = async ({ appKey, onSelect, onError, multiselect = true }) => {
+export const openDropboxChooser = async ({ appKey, onSelect, onError, onCancel, multiselect = true }) => {
   if (!appKey) {
     throw new Error('Dropbox App Key is required. Please set VITE_DROPBOX_APP_KEY in .env');
   }
 
   try {
     if (!window.Dropbox) {
-      const script = document.createElement('script');
-      script.src = 'https://www.dropbox.com/static/api/2/dropins.js';
-      script.id = 'dropboxjs';
-      script.setAttribute('data-app-key', appKey);
-      document.body.appendChild(script);
-
-      await new Promise((resolve, reject) => {
-        script.onload = resolve;
-        script.onerror = reject;
+      await loadScript('https://www.dropbox.com/static/api/2/dropins.js', 'dropboxjs', {
+        'data-app-key': appKey,
       });
     }
 
@@ -129,6 +150,7 @@ export const openDropboxChooser = async ({ appKey, onSelect, onError, multiselec
       },
       cancel: () => {
         console.log('Dropbox chooser closed');
+        if (onCancel) onCancel();
       },
       linkType: 'preview', // 'preview' or 'direct'
       multiselect: multiselect,
@@ -143,7 +165,7 @@ export const openDropboxChooser = async ({ appKey, onSelect, onError, multiselec
 /**
  * 3. MICROSOFT ONEDRIVE PICKER SERVICE
  */
-export const openOneDrivePicker = async ({ clientId, onSelect, onError, multiselect = true }) => {
+export const openOneDrivePicker = async ({ clientId, onSelect, onError, onCancel, multiselect = true }) => {
   if (!clientId) {
     throw new Error('OneDrive Client ID is required. Please set VITE_ONEDRIVE_CLIENT_ID in .env');
   }
@@ -161,7 +183,7 @@ export const openOneDrivePicker = async ({ clientId, onSelect, onError, multisel
       multiSelect: multiselect,
       openInNewWindow: true,
       success: (files) => {
-        const formatted = files.value.map((file) => ({
+        const formatted = (files.value || []).map((file) => ({
           id: file.id,
           name: file.name,
           url: file['@microsoft.graph.downloadUrl'] || file.webUrl,
@@ -174,6 +196,7 @@ export const openOneDrivePicker = async ({ clientId, onSelect, onError, multisel
       },
       cancel: () => {
         console.log('OneDrive picker cancelled');
+        if (onCancel) onCancel();
       },
       error: (error) => {
         console.error('OneDrive picker error:', error);
@@ -263,6 +286,7 @@ export const parseCloudDriveLink = (rawUrl) => {
 
 // Helper to estimate MIME type from extension
 const getMimeTypeFromFilename = (filename) => {
+  if (!filename || typeof filename !== 'string') return 'application/octet-stream';
   const ext = filename.split('.').pop().toLowerCase();
   const map = {
     pdf: 'application/pdf',

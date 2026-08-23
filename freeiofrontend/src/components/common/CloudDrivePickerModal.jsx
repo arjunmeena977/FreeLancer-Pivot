@@ -15,10 +15,21 @@ export default function CloudDrivePickerModal({ isOpen, onClose, onFilesSelected
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (initialTab) {
-      setActiveTab(initialTab);
+    if (isOpen) {
+      if (initialTab) {
+        setActiveTab(initialTab);
+      }
+      setLoading(false);
+      setErrorMsg(null);
     }
   }, [initialTab, isOpen]);
+
+  // Safety cleanup: Reset loading state when tab switches
+  const handleTabChange = (newTab) => {
+    setActiveTab(newTab);
+    setLoading(false);
+    setErrorMsg(null);
+  };
 
   if (!isOpen) return null;
 
@@ -54,6 +65,9 @@ export default function CloudDrivePickerModal({ isOpen, onClose, onFilesSelected
           setErrorMsg(typeof err === 'string' ? err : 'Google Drive selection failed');
           setLoading(false);
         },
+        onCancel: () => {
+          setLoading(false);
+        },
       });
     } catch (err) {
       setErrorMsg(err.message);
@@ -80,6 +94,9 @@ export default function CloudDrivePickerModal({ isOpen, onClose, onFilesSelected
           setErrorMsg(typeof err === 'string' ? err : 'Dropbox selection failed');
           setLoading(false);
         },
+        onCancel: () => {
+          setLoading(false);
+        },
       });
     } catch (err) {
       setErrorMsg(err.message);
@@ -104,6 +121,9 @@ export default function CloudDrivePickerModal({ isOpen, onClose, onFilesSelected
         },
         onError: (err) => {
           setErrorMsg(typeof err === 'string' ? err : err?.message || 'OneDrive Picker failed to open');
+          setLoading(false);
+        },
+        onCancel: () => {
           setLoading(false);
         },
       });
@@ -135,6 +155,14 @@ export default function CloudDrivePickerModal({ isOpen, onClose, onFilesSelected
     if (onFilesSelected && selectedFiles.length > 0) {
       onFilesSelected(selectedFiles);
     }
+    setSelectedFiles([]);
+    setLoading(false);
+    onClose();
+  };
+
+  const handleModalClose = () => {
+    setLoading(false);
+    setErrorMsg(null);
     onClose();
   };
 
@@ -151,7 +179,7 @@ export default function CloudDrivePickerModal({ isOpen, onClose, onFilesSelected
             <h5 className="modal-title fw-bold d-flex align-items-center gap-2">
               <span>☁️</span> Select Files from Cloud Drive
             </h5>
-            <button type="button" className="btn-close" onClick={onClose}></button>
+            <button type="button" className="btn-close" onClick={handleModalClose}></button>
           </div>
 
           {/* Body */}
@@ -168,8 +196,9 @@ export default function CloudDrivePickerModal({ isOpen, onClose, onFilesSelected
             <ul className="nav nav-pills nav-fill mb-4 p-1 bg-light rounded-3">
               <li className="nav-item">
                 <button
+                  type="button"
                   className={`nav-link border-0 fw-semibold d-flex align-items-center justify-content-center gap-2 ${activeTab === 'google' ? 'active bg-white text-primary shadow-sm' : 'text-secondary'}`}
-                  onClick={() => { setActiveTab('google'); setErrorMsg(null); }}
+                  onClick={() => handleTabChange('google')}
                   style={{ borderRadius: 8, padding: '10px 16px' }}
                 >
                   <span style={{ fontSize: '1.1rem' }}>📁</span> Google Drive
@@ -182,8 +211,9 @@ export default function CloudDrivePickerModal({ isOpen, onClose, onFilesSelected
               </li>
               <li className="nav-item">
                 <button
+                  type="button"
                   className={`nav-link border-0 fw-semibold d-flex align-items-center justify-content-center gap-2 ${activeTab === 'dropbox' ? 'active bg-white text-primary shadow-sm' : 'text-secondary'}`}
-                  onClick={() => { setActiveTab('dropbox'); setErrorMsg(null); }}
+                  onClick={() => handleTabChange('dropbox')}
                   style={{ borderRadius: 8, padding: '10px 16px' }}
                 >
                   <span style={{ fontSize: '1.1rem' }}>📦</span> Dropbox
@@ -196,8 +226,9 @@ export default function CloudDrivePickerModal({ isOpen, onClose, onFilesSelected
               </li>
               <li className="nav-item">
                 <button
+                  type="button"
                   className={`nav-link border-0 fw-semibold d-flex align-items-center justify-content-center gap-2 ${activeTab === 'onedrive' ? 'active bg-white text-primary shadow-sm' : 'text-secondary'}`}
-                  onClick={() => { setActiveTab('onedrive'); setErrorMsg(null); }}
+                  onClick={() => handleTabChange('onedrive')}
                   style={{ borderRadius: 8, padding: '10px 16px' }}
                 >
                   <span style={{ fontSize: '1.1rem' }}>☁️</span> OneDrive
@@ -210,8 +241,9 @@ export default function CloudDrivePickerModal({ isOpen, onClose, onFilesSelected
               </li>
               <li className="nav-item">
                 <button
+                  type="button"
                   className={`nav-link border-0 fw-semibold d-flex align-items-center justify-content-center gap-2 ${activeTab === 'direct' ? 'active bg-white text-primary shadow-sm' : 'text-secondary'}`}
-                  onClick={() => { setActiveTab('direct'); setErrorMsg(null); }}
+                  onClick={() => handleTabChange('direct')}
                   style={{ borderRadius: 8, padding: '10px 16px' }}
                 >
                   <span style={{ fontSize: '1.1rem' }}>🔗</span> Direct Link
@@ -229,6 +261,7 @@ export default function CloudDrivePickerModal({ isOpen, onClose, onFilesSelected
                   Browse and pick files directly from your Google Drive storage.
                 </p>
                 <button
+                  type="button"
                   className="btn btn-primary px-4 py-2 fw-semibold"
                   onClick={handleGoogleSelect}
                   disabled={loading}
@@ -254,6 +287,7 @@ export default function CloudDrivePickerModal({ isOpen, onClose, onFilesSelected
                   Select documents, images, and archives straight from your Dropbox account.
                 </p>
                 <button
+                  type="button"
                   className="btn btn-primary px-4 py-2 fw-semibold"
                   onClick={handleDropboxSelect}
                   disabled={loading}
@@ -279,6 +313,7 @@ export default function CloudDrivePickerModal({ isOpen, onClose, onFilesSelected
                   Pick files directly from your OneDrive or SharePoint cloud folders.
                 </p>
                 <button
+                  type="button"
                   className="btn btn-primary px-4 py-2 fw-semibold"
                   onClick={handleOneDriveSelect}
                   disabled={loading}
@@ -339,7 +374,7 @@ export default function CloudDrivePickerModal({ isOpen, onClose, onFilesSelected
                         <span>
                           {file.provider === 'google-drive' ? '📁' : file.provider === 'dropbox' ? '📦' : '☁️'}
                         </span>
-                        <span className="text-truncate fw-semibold" style={{ fontSize: '0.88rem', maxWidth: 380 }}>
+                        <span className="text-truncate fw-semibold" style={{ maxWidth: 380, fontSize: '0.88rem' }}>
                           {file.name}
                         </span>
                         <span className="badge bg-secondary" style={{ fontSize: '0.7rem' }}>
@@ -362,7 +397,7 @@ export default function CloudDrivePickerModal({ isOpen, onClose, onFilesSelected
 
           {/* Footer */}
           <div className="modal-footer border-top px-4 py-3">
-            <button type="button" className="btn btn-light" onClick={onClose}>
+            <button type="button" className="btn btn-light" onClick={handleModalClose}>
               Cancel
             </button>
             <button
@@ -384,4 +419,5 @@ CloudDrivePickerModal.propTypes = {
   isOpen: PropTypes.bool,
   onClose: PropTypes.func,
   onFilesSelected: PropTypes.func,
+  initialTab: PropTypes.string,
 };
